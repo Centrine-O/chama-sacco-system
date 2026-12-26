@@ -2,8 +2,8 @@
 
 ## Next step
 
-Phase 1: confirm the first Git commit worked, then create
-`backend/requirements.txt` and the Python virtual environment.
+Phase 1: create the settings and SQLite database connection in
+`backend/app/core/`, then set up Alembic migrations.
 
 ## Phases
 
@@ -26,6 +26,11 @@ Phase 1: confirm the first Git commit worked, then create
   Git 2.53.0, venv works.
 - 2026-12-26: Created CLAUDE.md and PROGRESS.md.
 - 2026-12-26: Created .gitignore.
+- 2026-12-26: Set up Git (branch `main`) and made the first commit.
+- 2026-12-26: Created backend/requirements.txt and installed the packages in
+  `backend/.venv`.
+- 2026-12-26: Created the API with a health check at `/api/health`. Its test
+  passes and `/docs` opens in the browser.
 
 ## Decisions
 
@@ -34,4 +39,7 @@ Phase 1: confirm the first Git commit worked, then create
   `frontend/src/features/<module>/`. Shared backend code goes in
   `backend/app/core/`, tests in `backend/tests/`, and the SQLite file in
   `backend/data/`. Add each module's folder only when its phase starts.
+- 2026-12-26: No `Co-Authored-By` or Claude attribution in commit messages.
+- 2026-12-26: Give the user only one action per message.
+- 2026-12-26: Use `httpx2` for tests, because Starlette deprecated `httpx`.
 - Money is stored as integer cents, never floats.

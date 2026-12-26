@@ -1,0 +1,12 @@
+# Web API
+fastapi>=0.120,<1
+uvicorn>=0.38,<1
+pydantic-settings>=2.11,<3
+
+# Database
+SQLAlchemy>=2.0.44,<2.1
+alembic>=1.17,<2
+
+# Tests (httpx2 is needed by FastAPI's test client)
+pytest>=8.4,<10
+httpx2>=2.18,<3

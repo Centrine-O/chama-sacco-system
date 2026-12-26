@@ -41,12 +41,14 @@ At the start of every session, read PROGRESS.md and continue from its
    installs, migrations, servers, tests and Git.
 3. Work in small steps: create or edit at most 1 or 2 files per step, so the
    user is never waiting long.
-4. After each step, give 1 to 4 ready-to-paste commands, each in its own code
-   block. Say in one simple line what each does and what the user should see.
+4. Give only ONE action per message: one ready-to-paste command, or one check,
+   or one decision. Never list several. Say in one simple line what it does and
+   what the user should see. Start each command with `cd` to the full folder
+   path so it works from anywhere.
 5. Then STOP and wait for the user to paste the output. Read it before
    continuing.
-6. When there is something to see, also give one easy check: click through a
-   page, try a form with fake data, or look at a table in DB Browser.
+6. When there is something to see, give one easy check as its own message: click
+   through a page, try a form with fake data, or look at a table in DB Browser.
 7. When there is a real choice to make, give 2 or 3 options and recommend one.
    The user replies with a number.
 8. If there is an error, explain it simply, fix the code and give the command
