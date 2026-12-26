@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 1: add tests for the database connection, then the integer-cents money
-helpers in `backend/app/core/money.py` with tests. After that, set up the
-frontend.
+Phase 1: set up the frontend in `frontend/` with React, TypeScript, Vite and
+Tailwind CSS, then show the API health check on its first page.
 
 ## Phases
 
@@ -36,6 +35,8 @@ frontend.
   https://github.com/Centrine-O/chama-sacco-system
 - 2026-12-26: Added settings and the SQLite connection (foreign keys on) in
   `backend/app/core/`, and set up Alembic. No tables yet.
+- 2026-12-26: Added a foreign key test, and money helpers with tests in
+  `backend/app/core/money.py`. All 29 tests pass.
 
 ## Decisions
 
@@ -52,3 +53,5 @@ frontend.
   Before that, check that everything is pushed, and back up the database
   separately because Git ignores it.
 - Money is stored as integer cents, never floats.
+- 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
+  rejected, never rounded. Currency is KES.
