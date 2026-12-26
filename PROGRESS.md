@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 1: create the settings and SQLite database connection in
-`backend/app/core/`, then set up Alembic migrations.
+Phase 1: add tests for the database connection, then the integer-cents money
+helpers in `backend/app/core/money.py` with tests. After that, set up the
+frontend.
 
 ## Phases
 
@@ -31,6 +32,10 @@ Phase 1: create the settings and SQLite database connection in
   `backend/.venv`.
 - 2026-12-26: Created the API with a health check at `/api/health`. Its test
   passes and `/docs` opens in the browser.
+- 2026-12-26: Created the public GitHub repo:
+  https://github.com/Centrine-O/chama-sacco-system
+- 2026-12-26: Added settings and the SQLite connection (foreign keys on) in
+  `backend/app/core/`, and set up Alembic. No tables yet.
 
 ## Decisions
 
@@ -42,4 +47,8 @@ Phase 1: create the settings and SQLite database connection in
 - 2026-12-26: No `Co-Authored-By` or Claude attribution in commit messages.
 - 2026-12-26: Give the user only one action per message.
 - 2026-12-26: Use `httpx2` for tests, because Starlette deprecated `httpx`.
+- 2026-12-26: Keep the project in a public GitHub repo and push after every
+  commit. Never commit secrets or real people's data. The user will delete the local copy when the project is finished.
+  Before that, check that everything is pushed, and back up the database
+  separately because Git ignores it.
 - Money is stored as integer cents, never floats.

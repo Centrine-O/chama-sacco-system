@@ -53,8 +53,8 @@ At the start of every session, read PROGRESS.md and continue from its
    The user replies with a number.
 8. If there is an error, explain it simply, fix the code and give the command
    to test again.
-9. After each feature, give commands to run the tests, view the changes and
-   commit.
+9. After each feature, give commands to run the tests, view the changes,
+   commit and push to GitHub. The repo is public.
 10. Store money as integer cents, never floats. Write tests for all financial
     calculations.
 11. Use only fake data. Never print secrets or ask the user to paste passwords.
