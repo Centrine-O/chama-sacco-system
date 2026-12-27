@@ -2,12 +2,12 @@
 
 ## Next step
 
-Phase 1: set up the frontend in `frontend/` with React, TypeScript, Vite and
-Tailwind CSS, then show the API health check on its first page.
+Phase 2: ask the user how login sessions should work (give options), then create
+the users table with its first migration.
 
 ## Phases
 
-- [ ] 1. Project setup, Git and database foundation
+- [x] 1. Project setup, Git and database foundation
 - [ ] 2. Login, roles and permissions (admin, treasurer, secretary, member)
 - [ ] 3. Members, groups and next of kin
 - [ ] 4. Contributions, shares and penalties
@@ -37,6 +37,15 @@ Tailwind CSS, then show the API health check on its first page.
   `backend/app/core/`, and set up Alembic. No tables yet.
 - 2026-12-26: Added a foreign key test, and money helpers with tests in
   `backend/app/core/money.py`. All 29 tests pass.
+- 2026-12-27: Set up the frontend with React, TypeScript, Vite and Tailwind CSS.
+  Its first page shows whether the API is running. Phase 1 complete.
+
+## How to start the app
+
+Use two terminals, then open http://localhost:5173
+
+- Backend: `cd /home/centy/l3/backend && .venv/bin/python -m uvicorn app.main:app --reload`
+- Frontend: `cd /home/centy/l3/frontend && npm run dev`
 
 ## Decisions
 
