@@ -2,9 +2,9 @@
 
 ## Next step
 
-Phase 3: add the "choose your password" API route with tests. After that: the API
-for a system admin to create a group and appoint its first admin, then adding
-members.
+Phase 3: add the API for a system admin to create a group and appoint its first
+admin. After that: adding members, then the pages for groups, members and
+choosing a first password.
 
 Remember when adding members: someone may already have an account without a
 password from another group. Do not give the second group a setup code for them,
@@ -56,7 +56,8 @@ or its officer could take over the account.
 - 2026-12-27: Created the groups and memberships tables, and the permission
   checks in `backend/app/modules/groups/dependencies.py`. All 82 tests pass.
   Phase 2 complete.
-- 2026-12-27: Added one-time setup codes for new members. All 91 tests pass.
+- 2026-12-27: Added one-time setup codes for new members, and the API route
+  where they choose their first password. All 94 tests pass.
 
 ## To do later
 

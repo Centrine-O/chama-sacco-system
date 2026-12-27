@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from conftest import PASSWORD
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -95,3 +96,41 @@ def test_short_password_does_not_use_up_the_code(
 def test_no_code_for_someone_who_has_a_password(db: Session, user: User) -> None:
     with pytest.raises(ValueError, match="already chosen a password"):
         issue_setup_code(db, user)
+
+
+def send_setup(client: TestClient, code: str, new_password: str = PASSWORD):
+    return client.post(
+        "/api/auth/setup",
+        json={"phone": NEW_PHONE, "code": code, "new_password": new_password},
+    )
+
+
+def test_setup_page_logs_the_member_in(
+    client: TestClient, db: Session, new_member: User
+) -> None:
+    code = issue_setup_code(db, new_member)
+    db.commit()
+
+    assert send_setup(client, code).status_code == 200
+    assert client.get("/api/auth/me").json()["phone"] == NEW_PHONE
+
+
+def test_setup_page_blocks_repeated_wrong_codes(
+    client: TestClient, new_member: User
+) -> None:
+    for _ in range(MAX_LOGIN_FAILURES):
+        assert send_setup(client, "WRONG-CODES").status_code == 401
+
+    assert send_setup(client, "WRONG-CODES").status_code == 429
+
+
+def test_setup_page_explains_a_short_password(
+    client: TestClient, db: Session, new_member: User
+) -> None:
+    code = issue_setup_code(db, new_member)
+    db.commit()
+
+    response = send_setup(client, code, new_password="too-short")
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Use a password of 10 to 128 characters"
