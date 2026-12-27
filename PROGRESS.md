@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 3: build the page where members of a group see the member list, and the
-group admin or secretary adds people. After that: replacing a lost setup code,
-changing roles, removing members, then next of kin.
+Phase 3: add replacing a lost setup code. After that: changing roles, removing
+members, then next of kin.
 
 Remember when replacing a lost code: only the group that created the account may
 do it, or another group's officer could take over the account.
@@ -66,6 +65,8 @@ do it, or another group's officer could take over the account.
 - 2026-12-27: Login now explains when a phone number has a missing or extra digit.
 - 2026-12-27: Added the API routes for listing and adding members. All 121 tests
   pass.
+- 2026-12-27: Built the members page. Checked in the browser by adding a fake
+  treasurer, Otieno Test, to Umoja Chama.
 
 ## To do later
 

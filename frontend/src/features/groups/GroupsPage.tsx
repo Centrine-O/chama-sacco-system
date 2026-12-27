@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import TextField from '../../components/TextField'
 import { api, errorMessage } from '../../lib/api'
-
-type Group = {
-  id: number
-  name: string
-  role: 'admin' | 'treasurer' | 'secretary' | 'member' | null
-}
+import { ROLE_NAMES, type Group } from './groups'
+import MembersPage from './MembersPage'
+import SetupCodeNotice from './SetupCodeNotice'
 
 type CreatedGroup = {
   id: number
@@ -16,15 +13,9 @@ type CreatedGroup = {
   setup_code: string | null
 }
 
-const ROLE_NAMES = {
-  admin: 'Group admin',
-  treasurer: 'Treasurer',
-  secretary: 'Secretary',
-  member: 'Member',
-}
-
 export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }) {
   const [groups, setGroups] = useState<Group[] | null>(null)
+  const [openGroup, setOpenGroup] = useState<Group | null>(null)
   const [error, setError] = useState('')
 
   const loadGroups = useCallback(async () => {
@@ -39,6 +30,8 @@ export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }
   useEffect(() => {
     void loadGroups()
   }, [loadGroups])
+
+  if (openGroup) return <MembersPage group={openGroup} onBack={() => setOpenGroup(null)} />
 
   return (
     <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
@@ -60,8 +53,20 @@ export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }
           <ul className="mt-3 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
             {groups.map((group) => (
               <li key={group.id} className="flex justify-between gap-4 px-4 py-3">
-                <span className="font-medium">{group.name}</span>
-                {group.role && <span className="text-stone-600">{ROLE_NAMES[group.role]}</span>}
+                {group.role ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroup(group)}
+                      className="text-left font-medium text-emerald-800 underline underline-offset-2"
+                    >
+                      {group.name}
+                    </button>
+                    <span className="text-stone-600">{ROLE_NAMES[group.role]}</span>
+                  </>
+                ) : (
+                  <span className="font-medium">{group.name}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -148,26 +153,12 @@ function CreateGroup({ onCreated }: { onCreated: () => Promise<void> }) {
       </form>
 
       {created && (
-        <div role="status" className="mt-6 rounded-md border border-emerald-700 bg-emerald-50 p-4">
-          <p className="font-medium">{created.name} was created.</p>
-          {created.setup_code ? (
-            <>
-              <p className="mt-2 text-sm">
-                Give this setup code to {created.admin_name} ({created.admin_phone}). They need it to
-                choose a password.
-              </p>
-              <p className="mt-3 font-mono text-2xl font-semibold">{created.setup_code}</p>
-              <p className="mt-3 text-sm">
-                Copy it now, because it will not be shown again. It works for 7 days.
-              </p>
-            </>
-          ) : (
-            <p className="mt-2 text-sm">
-              {created.admin_name} ({created.admin_phone}) already has an account, so no setup code
-              is needed.
-            </p>
-          )}
-        </div>
+        <SetupCodeNotice
+          title={`${created.name} was created.`}
+          personName={created.admin_name}
+          phone={created.admin_phone}
+          setupCode={created.setup_code}
+        />
       )}
     </section>
   )
