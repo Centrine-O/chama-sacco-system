@@ -2,8 +2,13 @@
 
 ## Next step
 
-Phase 3: ask the user how members get their login accounts (give options), then
-add the API for a system admin to create a group and appoint its first admin.
+Phase 3: add the "choose your password" API route with tests. After that: the API
+for a system admin to create a group and appoint its first admin, then adding
+members.
+
+Remember when adding members: someone may already have an account without a
+password from another group. Do not give the second group a setup code for them,
+or its officer could take over the account.
 
 ## Phases
 
@@ -51,6 +56,11 @@ add the API for a system admin to create a group and appoint its first admin.
 - 2026-12-27: Created the groups and memberships tables, and the permission
   checks in `backend/app/modules/groups/dependencies.py`. All 82 tests pass.
   Phase 2 complete.
+- 2026-12-27: Added one-time setup codes for new members. All 91 tests pass.
+
+## To do later
+
+- Forgotten passwords: there is no way to reset one yet.
 
 ## How to start the app
 
@@ -97,6 +107,9 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   automatically pass a treasurer check, and a system admin cannot open a group's
   records without a role in it.
 - 2026-12-27: People who leave a group are deactivated, never deleted.
+- 2026-12-27: Members are added without a password. The officer passes on a
+  one-time setup code, shown once, and the member chooses their own password.
+  Codes last 7 days, and cannot be made for someone who already has a password.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

@@ -26,11 +26,28 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120))
     # International format, e.g. +254700000001. Used to log in.
     phone: Mapped[str] = mapped_column(String(16), unique=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
+    # Empty until the person chooses a password with their setup code.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
     # Runs the whole system, e.g. creates groups. Not a role inside a group.
     is_system_admin: Mapped[bool] = mapped_column(default=False)
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class SetupCode(Base):
+    """A one-time code that lets a new person choose their own password.
+
+    Each person has at most one. It is deleted once used.
+    """
+
+    __tablename__ = "setup_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    # SHA-256 of the code. The code itself is shown once and not stored.
+    code_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+    expires_at: Mapped[datetime]
 
 
 class LoginSession(Base):
