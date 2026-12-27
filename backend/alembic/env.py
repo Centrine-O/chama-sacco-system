@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.database import Base
 
 # Import each module's models here so Alembic can see its tables.
+from app.modules.auth import models as auth_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

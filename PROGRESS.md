@@ -2,8 +2,8 @@
 
 ## Next step
 
-Phase 2: ask the user how login sessions should work (give options), then create
-the users table with its first migration.
+Phase 2: add password hashing with tests. After that: sessions table, then
+minimal groups and memberships tables to hold each person's role.
 
 ## Phases
 
@@ -39,6 +39,7 @@ the users table with its first migration.
   `backend/app/core/money.py`. All 29 tests pass.
 - 2026-12-27: Set up the frontend with React, TypeScript, Vite and Tailwind CSS.
   Its first page shows whether the API is running. Phase 1 complete.
+- 2026-12-27: Created the users table with its first migration.
 
 ## How to start the app
 
@@ -46,6 +47,11 @@ Use two terminals, then open http://localhost:5173
 
 - Backend: `cd /home/centy/l3/backend && .venv/bin/python -m uvicorn app.main:app --reload`
 - Frontend: `cd /home/centy/l3/frontend && npm run dev`
+
+To view the database, use the Linux copy of DB Browser. The Windows copy says
+"database is locked" because the file is inside WSL.
+
+- `sqlitebrowser --read-only /home/centy/l3/backend/data/sacco.db`
 
 ## Decisions
 
@@ -61,6 +67,11 @@ Use two terminals, then open http://localhost:5173
   commit. Never commit secrets or real people's data. The user will delete the local copy when the project is finished.
   Before that, check that everything is pushed, and back up the database
   separately because Git ignores it.
+- 2026-12-27: Login uses server sessions: a random code in a protected cookie,
+  checked against a sessions table, so access can be cut off at once.
+- 2026-12-27: Roles belong to each group, stored on the person's membership. A
+  separate `is_system_admin` flag on the user is for running the whole system.
+- 2026-12-27: People log in with their phone number (matches M-Pesa).
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

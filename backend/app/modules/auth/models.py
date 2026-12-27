@@ -1,0 +1,33 @@
+"""Tables for user accounts and login."""
+
+from datetime import UTC, datetime
+
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+
+
+def utc_now() -> datetime:
+    """Current UTC time without a timezone, because SQLite cannot store one."""
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+class User(Base):
+    """One login account per person.
+
+    There is no treasurer or secretary role here: roles belong to each group,
+    so they are stored with the person's membership of that group.
+    """
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(120))
+    # International format, e.g. +254700000001. Used to log in.
+    phone: Mapped[str] = mapped_column(String(16), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    # Runs the whole system, e.g. creates groups. Not a role inside a group.
+    is_system_admin: Mapped[bool] = mapped_column(default=False)
+    is_active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
