@@ -2,7 +2,12 @@ import { useState } from 'react'
 import TextField from '../../components/TextField'
 import { api, errorMessage, type User } from '../../lib/api'
 
-export default function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
+type LoginPageProps = {
+  onLogin: (user: User) => void
+  onUseSetupCode: () => void
+}
+
+export default function LoginPage({ onLogin, onUseSetupCode }: LoginPageProps) {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -67,6 +72,14 @@ export default function LoginPage({ onLogin }: { onLogin: (user: User) => void }
             {isSubmitting ? 'Logging in...' : 'Log in'}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={onUseSetupCode}
+          className="mt-4 text-sm font-medium text-emerald-800 underline underline-offset-2"
+        >
+          New here? Use your setup code
+        </button>
       </section>
     </main>
   )

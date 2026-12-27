@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import LoginPage from './features/auth/LoginPage'
+import SetupPage from './features/auth/SetupPage'
 import GroupsPage from './features/groups/GroupsPage'
 import { ApiError, api, errorMessage, type User } from './lib/api'
 
 type LoginState =
   | { status: 'checking' }
   | { status: 'logged-out' }
+  | { status: 'setting-up' }
   | { status: 'logged-in'; user: User }
   | { status: 'failed'; message: string }
 
@@ -36,7 +38,19 @@ export default function App() {
     case 'failed':
       return <Notice text={login.message} />
     case 'logged-out':
-      return <LoginPage onLogin={(user) => setLogin({ status: 'logged-in', user })} />
+      return (
+        <LoginPage
+          onLogin={(user) => setLogin({ status: 'logged-in', user })}
+          onUseSetupCode={() => setLogin({ status: 'setting-up' })}
+        />
+      )
+    case 'setting-up':
+      return (
+        <SetupPage
+          onLogin={(user) => setLogin({ status: 'logged-in', user })}
+          onBack={() => setLogin({ status: 'logged-out' })}
+        />
+      )
     case 'logged-in':
       return <HomePage user={login.user} onLogout={() => setLogin({ status: 'logged-out' })} />
   }

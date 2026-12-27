@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 3: build the page where a new person enters their setup code and chooses a
-password. After that: the API and page for group admins and secretaries to add
-members, then next of kin.
+Phase 3: add the API and page for group admins and secretaries to add members and
+see the member list. After that: next of kin.
 
 Remember when adding members: a secretary must not be able to appoint a group
 admin or treasurer.
@@ -61,6 +60,9 @@ admin or treasurer.
   107 tests pass.
 - 2026-12-27: Built the groups page, where a system admin creates a group and sees
   the setup code. Checked in the browser with a fake group, Umoja Chama.
+- 2026-12-27: Built the page where a new person uses their setup code to choose a
+  password. Checked in the browser as the fake group admin, Wanjiku Test.
+- 2026-12-27: Login now explains when a phone number has a missing or extra digit.
 
 ## To do later
 

@@ -134,3 +134,15 @@ def test_setup_page_explains_a_short_password(
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Use a password of 10 to 128 characters"
+
+
+def test_setup_page_explains_a_phone_number_with_a_missing_digit(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/auth/setup",
+        json={"phone": "070000002", "code": "ANY-CODE", "new_password": PASSWORD},
+    )
+
+    assert response.status_code == 400
+    assert "Kenyan mobile number" in response.json()["detail"]

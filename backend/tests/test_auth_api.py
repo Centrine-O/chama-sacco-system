@@ -49,6 +49,15 @@ def test_failed_login_does_not_reveal_which_detail_was_wrong(
     assert SESSION_COOKIE not in client.cookies
 
 
+def test_login_explains_a_phone_number_with_a_missing_digit(
+    client: TestClient, user: User
+) -> None:
+    response = log_in(client, phone="070000001")
+
+    assert response.status_code == 400
+    assert "Kenyan mobile number" in response.json()["detail"]
+
+
 def test_repeated_wrong_passwords_are_blocked(client: TestClient, user: User) -> None:
     for _ in range(MAX_LOGIN_FAILURES):
         assert log_in(client, password="wrong-password").status_code == 401

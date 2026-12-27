@@ -87,13 +87,10 @@ def authenticate(db: Session, phone: str, password: str) -> User | None:
     """Return the user if the login details are right and the account is active.
 
     Wrong attempts are recorded, so the caller must commit even when this
-    returns None. Raises TooManyAttemptsError while the number is blocked.
+    returns None. Raises TooManyAttemptsError while the number is blocked, and
+    ValueError if it is not a phone number at all, e.g. a digit is missing.
     """
-    try:
-        normalized = normalize_phone(phone)
-    except ValueError:
-        return None
-
+    normalized = normalize_phone(phone)
     _refuse_if_blocked(db, normalized)
     user = db.scalar(select(User).where(User.phone == normalized))
     password_hash = user.password_hash if user else None
@@ -135,15 +132,12 @@ def complete_setup(
     """Set a person's first password if their setup code is right.
 
     Returns None for wrong details. Like authenticate, this records wrong
-    attempts, so the caller must commit even then. Raises ValueError if the new
-    password is unsuitable, and TooManyAttemptsError while the number is blocked.
+    attempts, so the caller must commit even then. Raises ValueError if the phone
+    number or new password is unsuitable, and TooManyAttemptsError while the
+    number is blocked.
     """
     _check_password_length(new_password)
-    try:
-        normalized = normalize_phone(phone)
-    except ValueError:
-        return None
-
+    normalized = normalize_phone(phone)
     _refuse_if_blocked(db, normalized)
     typed_code = re.sub(r"[\s-]", "", code).upper()
     user = db.scalar(

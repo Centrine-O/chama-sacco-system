@@ -52,6 +52,8 @@ def login(details: LoginRequest, response: Response, db: DbSession) -> User:
         user = authenticate(db, details.phone, details.password.get_secret_value())
     except TooManyAttemptsError:
         raise _too_many_attempts() from None
+    except ValueError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
     if user is None:
         db.commit()  # Keep the record of this wrong attempt.
         # The same message every time, so it never reveals who has an account.
