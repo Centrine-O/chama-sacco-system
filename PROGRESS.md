@@ -2,14 +2,13 @@
 
 ## Next step
 
-Phase 2: create minimal groups and memberships tables to hold each person's role
-(admin, treasurer, secretary, member). After that: permission checks with tests,
-which finish Phase 2.
+Phase 3: ask the user how members get their login accounts (give options), then
+add the API for a system admin to create a group and appoint its first admin.
 
 ## Phases
 
 - [x] 1. Project setup, Git and database foundation
-- [ ] 2. Login, roles and permissions (admin, treasurer, secretary, member)
+- [x] 2. Login, roles and permissions (admin, treasurer, secretary, member)
 - [ ] 3. Members, groups and next of kin
 - [ ] 4. Contributions, shares and penalties
 - [ ] 5. Double-entry ledger and chart of accounts
@@ -48,7 +47,10 @@ which finish Phase 2.
 - 2026-12-27: Added the command that creates a system admin. All 62 tests pass.
 - 2026-12-27: Built the login page and a simple home page with a log out button.
   Login, logout and refresh were checked in the browser.
-- 2026-12-27: Added blocking of repeated wrong passwords. All 67 tests pass.
+- 2026-12-27: Added blocking of repeated wrong passwords.
+- 2026-12-27: Created the groups and memberships tables, and the permission
+  checks in `backend/app/modules/groups/dependencies.py`. All 82 tests pass.
+  Phase 2 complete.
 
 ## How to start the app
 
@@ -91,6 +93,10 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-27: Passwords must be 10 to 128 characters.
 - 2026-12-27: 5 wrong passwords within 15 minutes block that phone number until
   the 15 minutes have passed, whether or not it has an account.
+- 2026-12-27: Every route must list each role it allows. A group admin does not
+  automatically pass a treasurer check, and a system admin cannot open a group's
+  records without a role in it.
+- 2026-12-27: People who leave a group are deactivated, never deleted.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

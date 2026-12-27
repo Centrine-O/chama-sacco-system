@@ -24,3 +24,13 @@ def get_current_user(db: DbSession, token: SessionToken = None) -> User:
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_system_admin(user: CurrentUser) -> User:
+    """Return the logged-in user if they run the whole system."""
+    if not user.is_system_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only a system admin can do this")
+    return user
+
+
+SystemAdmin = Annotated[User, Depends(get_system_admin)]
