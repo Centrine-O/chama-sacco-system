@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 2: add password hashing with tests. After that: sessions table, then
-minimal groups and memberships tables to hold each person's role.
+Phase 2: add the login sessions table with its migration. After that: login and
+logout API, then minimal groups and memberships tables to hold each person's
+role.
 
 ## Phases
 
@@ -40,6 +41,7 @@ minimal groups and memberships tables to hold each person's role.
 - 2026-12-27: Set up the frontend with React, TypeScript, Vite and Tailwind CSS.
   Its first page shows whether the API is running. Phase 1 complete.
 - 2026-12-27: Created the users table with its first migration.
+- 2026-12-27: Added Argon2 password hashing with tests. All 34 tests pass.
 
 ## How to start the app
 
