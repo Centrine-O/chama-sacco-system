@@ -2,13 +2,12 @@
 
 ## Next step
 
-Phase 3: add the API for a system admin to create a group and appoint its first
-admin. After that: adding members, then the pages for groups, members and
-choosing a first password.
+Phase 3: build the page where a new person enters their setup code and chooses a
+password. After that: the API and page for group admins and secretaries to add
+members, then next of kin.
 
-Remember when adding members: someone may already have an account without a
-password from another group. Do not give the second group a setup code for them,
-or its officer could take over the account.
+Remember when adding members: a secretary must not be able to appoint a group
+admin or treasurer.
 
 ## Phases
 
@@ -57,7 +56,11 @@ or its officer could take over the account.
   checks in `backend/app/modules/groups/dependencies.py`. All 82 tests pass.
   Phase 2 complete.
 - 2026-12-27: Added one-time setup codes for new members, and the API route
-  where they choose their first password. All 94 tests pass.
+  where they choose their first password.
+- 2026-12-27: Added the rules and API routes for creating and listing groups. All
+  107 tests pass.
+- 2026-12-27: Built the groups page, where a system admin creates a group and sees
+  the setup code. Checked in the browser with a fake group, Umoja Chama.
 
 ## To do later
 
@@ -111,6 +114,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-27: Members are added without a password. The officer passes on a
   one-time setup code, shown once, and the member chooses their own password.
   Codes last 7 days, and cannot be made for someone who already has a password.
+- 2026-12-27: Someone who already has an account joins another group without a new
+  setup code. Otherwise that group's officer could take over their account.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

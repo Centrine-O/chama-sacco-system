@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { ApiError, api, type User } from '../../lib/api'
-
-const INPUT_STYLE =
-  'mt-1 w-full rounded-md border border-stone-400 px-3 py-2 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700'
+import TextField from '../../components/TextField'
+import { api, errorMessage, type User } from '../../lib/api'
 
 export default function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
   const [phone, setPhone] = useState('')
@@ -17,7 +15,7 @@ export default function LoginPage({ onLogin }: { onLogin: (user: User) => void }
       onLogin(await api<User>('/auth/login', 'POST', { phone, password }))
     } catch (caught) {
       setPassword('')
-      setError(caught instanceof ApiError ? caught.message : 'Could not log in. Please try again.')
+      setError(errorMessage(caught))
       setIsSubmitting(false)
     }
   }
@@ -35,32 +33,25 @@ export default function LoginPage({ onLogin }: { onLogin: (user: User) => void }
             void logIn()
           }}
         >
-          <label className="block text-sm font-medium">
-            Phone number
-            <input
-              className={INPUT_STYLE}
-              type="tel"
-              autoComplete="username"
-              placeholder="0700 000 001"
-              maxLength={30}
-              required
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-            />
-          </label>
-
-          <label className="block text-sm font-medium">
-            Password
-            <input
-              className={INPUT_STYLE}
-              type="password"
-              autoComplete="current-password"
-              maxLength={128}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
+          <TextField
+            label="Phone number"
+            type="tel"
+            autoComplete="username"
+            placeholder="0700 000 001"
+            maxLength={30}
+            required
+            value={phone}
+            onChange={setPhone}
+          />
+          <TextField
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            maxLength={128}
+            required
+            value={password}
+            onChange={setPassword}
+          />
 
           {error && (
             <p role="alert" className="text-sm font-medium text-red-700">

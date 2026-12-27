@@ -3,9 +3,11 @@
 from fastapi import FastAPI
 
 from app.modules.auth.router import router as auth_router
+from app.modules.groups.router import router as groups_router
 
 app = FastAPI(title="Chama and SACCO Management System", version="0.1.0")
 app.include_router(auth_router)
+app.include_router(groups_router)
 
 
 @app.get("/api/health", tags=["system"])

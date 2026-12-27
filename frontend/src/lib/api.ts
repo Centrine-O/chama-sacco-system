@@ -35,6 +35,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   return (await response.json()) as T
 }
 
+/** Text to show on the page when something fails. */
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.'
+}
+
 async function readErrorMessage(response: Response): Promise<string> {
   const data: { detail?: unknown } | null = await response.json().catch(() => null)
   return typeof data?.detail === 'string'

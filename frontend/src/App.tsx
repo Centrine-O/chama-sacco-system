@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import LoginPage from './features/auth/LoginPage'
-import { ApiError, api, type User } from './lib/api'
+import GroupsPage from './features/groups/GroupsPage'
+import { ApiError, api, errorMessage, type User } from './lib/api'
 
 type LoginState =
   | { status: 'checking' }
@@ -18,10 +19,7 @@ export default function App() {
       .then((user): LoginState => ({ status: 'logged-in', user }))
       .catch((error: unknown): LoginState => {
         if (error instanceof ApiError && error.status === 401) return { status: 'logged-out' }
-        return {
-          status: 'failed',
-          message: error instanceof ApiError ? error.message : 'Something went wrong.',
-        }
+        return { status: 'failed', message: errorMessage(error) }
       })
       .then((result) => {
         if (isCurrent) setLogin(result)
@@ -91,6 +89,7 @@ function HomePage({ user, onLogout }: { user: User; onLogout: () => void }) {
           {user.phone}
           {user.is_system_admin && ' · System admin'}
         </p>
+        <GroupsPage isSystemAdmin={user.is_system_admin} />
       </main>
     </div>
   )
