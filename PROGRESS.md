@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 2: build the login page in the frontend. After that: limits on repeated
-wrong passwords, then minimal groups and memberships tables to hold each
-person's role.
+Phase 2: limit repeated wrong passwords, with tests. After that: minimal groups
+and memberships tables to hold each person's role, then permission checks.
 
 ## Phases
 
@@ -45,8 +44,9 @@ person's role.
 - 2026-12-27: Created the login sessions table and the login rules in
   `backend/app/modules/auth/service.py`.
 - 2026-12-27: Added the login, logout and "who am I" API routes.
-- 2026-12-27: Added the command that creates a system admin, and used it to make
-  a fake admin account in the local database. All 62 tests pass.
+- 2026-12-27: Added the command that creates a system admin. All 62 tests pass.
+- 2026-12-27: Built the login page and a simple home page with a log out button.
+  Login, logout and refresh were checked in the browser.
 
 ## How to start the app
 

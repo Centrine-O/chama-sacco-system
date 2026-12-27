@@ -1,42 +1,97 @@
 import { useEffect, useState } from 'react'
+import LoginPage from './features/auth/LoginPage'
+import { ApiError, api, type User } from './lib/api'
 
-type ApiStatus = 'checking' | 'online' | 'offline'
-
-const STATUS_DISPLAY: Record<ApiStatus, { text: string; dot: string }> = {
-  checking: { text: 'Checking the server...', dot: 'bg-stone-400' },
-  online: { text: 'Server is running', dot: 'bg-emerald-600' },
-  offline: { text: 'Server is not reachable', dot: 'bg-red-600' },
-}
+type LoginState =
+  | { status: 'checking' }
+  | { status: 'logged-out' }
+  | { status: 'logged-in'; user: User }
+  | { status: 'failed'; message: string }
 
 export default function App() {
-  const [status, setStatus] = useState<ApiStatus>('checking')
+  const [login, setLogin] = useState<LoginState>({ status: 'checking' })
 
   useEffect(() => {
-    const controller = new AbortController()
+    let isCurrent = true
 
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => setStatus(response.ok ? 'online' : 'offline'))
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus('offline')
+    api<User>('/auth/me')
+      .then((user): LoginState => ({ status: 'logged-in', user }))
+      .catch((error: unknown): LoginState => {
+        if (error instanceof ApiError && error.status === 401) return { status: 'logged-out' }
+        return {
+          status: 'failed',
+          message: error instanceof ApiError ? error.message : 'Something went wrong.',
+        }
+      })
+      .then((result) => {
+        if (isCurrent) setLogin(result)
       })
 
-    return () => controller.abort()
+    return () => {
+      isCurrent = false
+    }
   }, [])
 
-  const { text, dot } = STATUS_DISPLAY[status]
+  switch (login.status) {
+    case 'checking':
+      return <Notice text="Loading..." />
+    case 'failed':
+      return <Notice text={login.message} />
+    case 'logged-out':
+      return <LoginPage onLogin={(user) => setLogin({ status: 'logged-in', user })} />
+    case 'logged-in':
+      return <HomePage user={login.user} onLogout={() => setLogin({ status: 'logged-out' })} />
+  }
+}
+
+function Notice({ text }: { text: string }) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-6 text-stone-700">
+      <p role="status">{text}</p>
+    </main>
+  )
+}
+
+function HomePage({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [error, setError] = useState('')
+
+  async function logOut() {
+    setError('')
+    try {
+      await api<void>('/auth/logout', 'POST')
+      onLogout()
+    } catch {
+      setError('Could not log out. You are still logged in, so please try again.')
+    }
+  }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-6 text-stone-900">
-      <section className="w-full max-w-md rounded-lg border border-stone-200 bg-white p-8">
-        <h1 className="text-2xl font-semibold">Chama and SACCO Management System</h1>
+    <div className="min-h-screen bg-stone-100 text-stone-900">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
+          <p className="font-semibold">Chama and SACCO Management System</p>
+          <button
+            type="button"
+            onClick={() => void logOut()}
+            className="rounded-md border border-stone-400 px-3 py-1.5 text-sm font-medium hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-6 py-10">
+        {error && (
+          <p role="alert" className="mb-4 text-sm font-medium text-red-700">
+            {error}
+          </p>
+        )}
+        <h1 className="text-2xl font-semibold">Welcome, {user.full_name}</h1>
         <p className="mt-2 text-stone-600">
-          Savings, loans and meetings for your group, in one place.
+          {user.phone}
+          {user.is_system_admin && ' · System admin'}
         </p>
-        <p role="status" className="mt-6 flex items-center gap-2 text-sm font-medium">
-          <span aria-hidden="true" className={`size-2.5 rounded-full ${dot}`} />
-          {text}
-        </p>
-      </section>
-    </main>
+      </main>
+    </div>
   )
 }
