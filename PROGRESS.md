@@ -2,11 +2,12 @@
 
 ## Next step
 
-Phase 3: add the API and page for group admins and secretaries to add members and
-see the member list. After that: next of kin.
+Phase 3: build the page where members of a group see the member list, and the
+group admin or secretary adds people. After that: replacing a lost setup code,
+changing roles, removing members, then next of kin.
 
-Remember when adding members: a secretary must not be able to appoint a group
-admin or treasurer.
+Remember when replacing a lost code: only the group that created the account may
+do it, or another group's officer could take over the account.
 
 ## Phases
 
@@ -63,6 +64,8 @@ admin or treasurer.
 - 2026-12-27: Built the page where a new person uses their setup code to choose a
   password. Checked in the browser as the fake group admin, Wanjiku Test.
 - 2026-12-27: Login now explains when a phone number has a missing or extra digit.
+- 2026-12-27: Added the API routes for listing and adding members. All 121 tests
+  pass.
 
 ## To do later
 
@@ -118,6 +121,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   Codes last 7 days, and cannot be made for someone who already has a password.
 - 2026-12-27: Someone who already has an account joins another group without a new
   setup code. Otherwise that group's officer could take over their account.
+- 2026-12-27: Group admins add anyone with any role. Secretaries add ordinary
+  members only. Only officers see members' phone numbers.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
