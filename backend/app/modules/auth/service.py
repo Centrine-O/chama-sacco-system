@@ -15,6 +15,8 @@ from app.modules.auth.models import LoginSession, User, utc_now
 from app.modules.auth.passwords import hash_password, verify_password
 
 SESSION_LIFETIME = timedelta(hours=12)
+MIN_PASSWORD_LENGTH = 10
+MAX_PASSWORD_LENGTH = 128
 
 # Kenyan mobile numbers: 07..., 01..., 254... or +254...
 _KENYAN_MOBILE = re.compile(r"(?:\+?254|0)([17][0-9]{8})")
@@ -30,6 +32,37 @@ def normalize_phone(text: str) -> str:
     if match is None:
         raise ValueError("Enter a Kenyan mobile number, e.g. 0700 000 001")
     return f"+254{match.group(1)}"
+
+
+def create_user(
+    db: Session,
+    full_name: str,
+    phone: str,
+    password: str,
+    *,
+    is_system_admin: bool = False,
+) -> User:
+    """Create an account. Raises ValueError with a clear reason if it cannot."""
+    full_name = full_name.strip()
+    if not 1 <= len(full_name) <= 120:
+        raise ValueError("Enter a full name of up to 120 characters")
+    if not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
+        raise ValueError(
+            f"Use a password of {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters"
+        )
+    phone = normalize_phone(phone)
+    if db.scalar(select(User.id).where(User.phone == phone)) is not None:
+        raise ValueError("That phone number already has an account")
+
+    user = User(
+        full_name=full_name,
+        phone=phone,
+        password_hash=hash_password(password),
+        is_system_admin=is_system_admin,
+    )
+    db.add(user)
+    db.flush()
+    return user
 
 
 def authenticate(db: Session, phone: str, password: str) -> User | None:

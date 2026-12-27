@@ -11,6 +11,7 @@ from app.modules.auth.dependencies import (
 )
 from app.modules.auth.models import User
 from app.modules.auth.service import (
+    MAX_PASSWORD_LENGTH,
     SESSION_LIFETIME,
     authenticate,
     end_session,
@@ -22,7 +23,7 @@ router = APIRouter(prefix="/api/auth", tags=["login"])
 
 class LoginRequest(BaseModel):
     phone: str = Field(max_length=30)
-    password: SecretStr = Field(max_length=128)
+    password: SecretStr = Field(max_length=MAX_PASSWORD_LENGTH)
 
 
 class UserResponse(BaseModel):

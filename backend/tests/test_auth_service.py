@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.modules.auth.models import LoginSession, User, utc_now
 from app.modules.auth.service import (
     authenticate,
+    create_user,
     end_session,
     find_session_user,
     normalize_phone,
@@ -28,6 +29,30 @@ def test_normalize_phone(text: str) -> None:
 def test_normalize_phone_rejects_other_numbers(text: str) -> None:
     with pytest.raises(ValueError, match="Kenyan mobile number"):
         normalize_phone(text)
+
+
+def test_created_user_can_log_in(db: Session) -> None:
+    user = create_user(db, " Test Admin ", "0700000002", PASSWORD, is_system_admin=True)
+
+    assert user.full_name == "Test Admin"
+    assert user.phone == "+254700000002"
+    assert user.is_system_admin is True
+    assert authenticate(db, "0700000002", PASSWORD) is user
+
+
+@pytest.mark.parametrize(
+    ("full_name", "phone", "password", "reason"),
+    [
+        ("  ", "0700000002", PASSWORD, "full name"),
+        ("Test Admin", "0700000002", "too-short", "password"),
+        ("Test Admin", "0700000001", PASSWORD, "already has an account"),
+    ],
+)
+def test_create_user_rejects_bad_details(
+    db: Session, user: User, full_name: str, phone: str, password: str, reason: str
+) -> None:
+    with pytest.raises(ValueError, match=reason):
+        create_user(db, full_name, phone, password)
 
 
 def test_login_works_with_correct_details(db: Session, user: User) -> None:

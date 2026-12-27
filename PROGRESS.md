@@ -2,10 +2,9 @@
 
 ## Next step
 
-Phase 2: add a command that creates the first system admin (the password is typed
-privately in the terminal). After that: limits on repeated wrong passwords, the
-login page, then minimal groups and memberships tables to hold each person's
-role.
+Phase 2: build the login page in the frontend. After that: limits on repeated
+wrong passwords, then minimal groups and memberships tables to hold each
+person's role.
 
 ## Phases
 
@@ -45,8 +44,9 @@ role.
 - 2026-12-27: Added Argon2 password hashing with tests.
 - 2026-12-27: Created the login sessions table and the login rules in
   `backend/app/modules/auth/service.py`.
-- 2026-12-27: Added the login, logout and "who am I" API routes. All 58 tests
-  pass.
+- 2026-12-27: Added the login, logout and "who am I" API routes.
+- 2026-12-27: Added the command that creates a system admin, and used it to make
+  a fake admin account in the local database. All 62 tests pass.
 
 ## How to start the app
 
@@ -54,6 +54,10 @@ Use two terminals, then open http://localhost:5173
 
 - Backend: `cd /home/centy/l3/backend && .venv/bin/python -m uvicorn app.main:app --reload`
 - Frontend: `cd /home/centy/l3/frontend && npm run dev`
+
+To create another system admin (the password is typed privately):
+
+- `cd /home/centy/l3/backend && .venv/bin/python -m app.modules.auth.create_admin`
 
 To view the database, use the Linux copy of DB Browser. The Windows copy says
 "database is locked" because the file is inside WSL.
@@ -82,6 +86,7 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-27: A login lasts 12 hours. Only Kenyan mobile numbers are accepted.
 - 2026-12-27: Service functions never commit; the API route commits once
   everything succeeds.
+- 2026-12-27: Passwords must be 10 to 128 characters.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
