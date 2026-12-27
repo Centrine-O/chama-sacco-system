@@ -13,6 +13,7 @@ from app.modules.auth.models import User
 from app.modules.auth.service import (
     MAX_PASSWORD_LENGTH,
     SESSION_LIFETIME,
+    TooManyAttemptsError,
     authenticate,
     end_session,
     start_session,
@@ -39,8 +40,15 @@ class UserResponse(BaseModel):
 
 @router.post("/login", response_model=UserResponse)
 def login(details: LoginRequest, response: Response, db: DbSession) -> User:
-    user = authenticate(db, details.phone, details.password.get_secret_value())
+    try:
+        user = authenticate(db, details.phone, details.password.get_secret_value())
+    except TooManyAttemptsError:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many wrong attempts. Please wait 15 minutes and try again.",
+        ) from None
     if user is None:
+        db.commit()  # Keep the record of this wrong attempt.
         # The same message every time, so it never reveals who has an account.
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, "Wrong phone number or password"

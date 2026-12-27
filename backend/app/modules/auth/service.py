@@ -8,15 +8,17 @@ import re
 import secrets
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.modules.auth.models import LoginSession, User, utc_now
+from app.modules.auth.models import LoginFailure, LoginSession, User, utc_now
 from app.modules.auth.passwords import hash_password, verify_password
 
 SESSION_LIFETIME = timedelta(hours=12)
 MIN_PASSWORD_LENGTH = 10
 MAX_PASSWORD_LENGTH = 128
+MAX_LOGIN_FAILURES = 5
+LOGIN_FAILURE_WINDOW = timedelta(minutes=15)
 
 # Kenyan mobile numbers: 07..., 01..., 254... or +254...
 _KENYAN_MOBILE = re.compile(r"(?:\+?254|0)([17][0-9]{8})")
@@ -24,6 +26,10 @@ _KENYAN_MOBILE = re.compile(r"(?:\+?254|0)([17][0-9]{8})")
 # Checked when a phone number is unknown, so that login takes the same time
 # and does not reveal which numbers have accounts.
 _UNKNOWN_USER_HASH = hash_password(secrets.token_urlsafe(16))
+
+
+class TooManyAttemptsError(Exception):
+    """Login is paused for a phone number after repeated wrong passwords."""
 
 
 def normalize_phone(text: str) -> str:
@@ -66,18 +72,36 @@ def create_user(
 
 
 def authenticate(db: Session, phone: str, password: str) -> User | None:
-    """Return the user if the login details are right and the account is active."""
+    """Return the user if the login details are right and the account is active.
+
+    Wrong attempts are recorded, so the caller must commit even when this
+    returns None. Raises TooManyAttemptsError while the number is blocked.
+    """
     try:
         normalized = normalize_phone(phone)
     except ValueError:
         return None
+
+    window_start = utc_now() - LOGIN_FAILURE_WINDOW
+    recent_failures = db.scalar(
+        select(func.count())
+        .select_from(LoginFailure)
+        .where(LoginFailure.phone == normalized, LoginFailure.failed_at > window_start)
+    )
+    if recent_failures >= MAX_LOGIN_FAILURES:
+        raise TooManyAttemptsError
 
     user = db.scalar(select(User).where(User.phone == normalized))
     password_hash = user.password_hash if user else _UNKNOWN_USER_HASH
     password_is_correct = verify_password(password, password_hash)
 
     if user is None or not password_is_correct or not user.is_active:
+        db.execute(delete(LoginFailure).where(LoginFailure.failed_at <= window_start))
+        db.add(LoginFailure(phone=normalized))
+        db.flush()
         return None
+
+    db.execute(delete(LoginFailure).where(LoginFailure.phone == normalized))
     return user
 
 

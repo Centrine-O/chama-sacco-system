@@ -2,11 +2,14 @@ from datetime import timedelta
 
 import pytest
 from conftest import PASSWORD, PHONE
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.modules.auth.models import LoginSession, User, utc_now
+from app.modules.auth.models import LoginFailure, LoginSession, User, utc_now
 from app.modules.auth.service import (
+    LOGIN_FAILURE_WINDOW,
+    MAX_LOGIN_FAILURES,
+    TooManyAttemptsError,
     authenticate,
     create_user,
     end_session,
@@ -72,6 +75,43 @@ def test_login_fails_for_deactivated_user(db: Session, user: User) -> None:
     db.commit()
 
     assert authenticate(db, PHONE, PASSWORD) is None
+
+
+def fail_login(db: Session, phone: str, times: int) -> None:
+    for _ in range(times):
+        assert authenticate(db, phone, "wrong-password") is None
+
+
+def test_repeated_wrong_passwords_block_even_the_right_one(
+    db: Session, user: User
+) -> None:
+    fail_login(db, PHONE, MAX_LOGIN_FAILURES)
+
+    with pytest.raises(TooManyAttemptsError):
+        authenticate(db, PHONE, PASSWORD)
+
+
+def test_unknown_numbers_are_blocked_too(db: Session, user: User) -> None:
+    fail_login(db, "0700000002", MAX_LOGIN_FAILURES)
+
+    with pytest.raises(TooManyAttemptsError):
+        authenticate(db, "0700000002", PASSWORD)
+    assert authenticate(db, PHONE, PASSWORD) is user
+
+
+def test_block_ends_after_the_waiting_time(db: Session, user: User) -> None:
+    fail_login(db, PHONE, MAX_LOGIN_FAILURES)
+    db.execute(update(LoginFailure).values(failed_at=utc_now() - LOGIN_FAILURE_WINDOW))
+
+    assert authenticate(db, PHONE, PASSWORD) is user
+
+
+def test_successful_login_resets_the_count(db: Session, user: User) -> None:
+    fail_login(db, PHONE, MAX_LOGIN_FAILURES - 1)
+    assert authenticate(db, PHONE, PASSWORD) is user
+    fail_login(db, PHONE, MAX_LOGIN_FAILURES - 1)
+
+    assert authenticate(db, PHONE, PASSWORD) is user
 
 
 def test_session_code_finds_the_user(db: Session, user: User) -> None:

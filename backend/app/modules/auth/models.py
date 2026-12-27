@@ -44,3 +44,17 @@ class LoginSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
     expires_at: Mapped[datetime]
+
+
+class LoginFailure(Base):
+    """One wrong login attempt, kept briefly to slow down password guessing.
+
+    Numbers without an account are counted too. Otherwise being blocked would
+    reveal which numbers have accounts.
+    """
+
+    __tablename__ = "login_failures"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(16), index=True)
+    failed_at: Mapped[datetime] = mapped_column(default=utc_now)

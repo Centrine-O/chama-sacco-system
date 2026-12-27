@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.auth.dependencies import SESSION_COOKIE
 from app.modules.auth.models import User
+from app.modules.auth.service import MAX_LOGIN_FAILURES
 
 
 def log_in(client: TestClient, phone: str = PHONE, password: str = PASSWORD):
@@ -46,6 +47,16 @@ def test_failed_login_does_not_reveal_which_detail_was_wrong(
     assert wrong_password.status_code == unknown_phone.status_code == 401
     assert wrong_password.json() == unknown_phone.json()
     assert SESSION_COOKIE not in client.cookies
+
+
+def test_repeated_wrong_passwords_are_blocked(client: TestClient, user: User) -> None:
+    for _ in range(MAX_LOGIN_FAILURES):
+        assert log_in(client, password="wrong-password").status_code == 401
+
+    response = log_in(client)
+
+    assert response.status_code == 429
+    assert "wait 15 minutes" in response.json()["detail"]
 
 
 def test_me_requires_login(client: TestClient) -> None:

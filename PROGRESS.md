@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 2: limit repeated wrong passwords, with tests. After that: minimal groups
-and memberships tables to hold each person's role, then permission checks.
+Phase 2: create minimal groups and memberships tables to hold each person's role
+(admin, treasurer, secretary, member). After that: permission checks with tests,
+which finish Phase 2.
 
 ## Phases
 
@@ -47,6 +48,7 @@ and memberships tables to hold each person's role, then permission checks.
 - 2026-12-27: Added the command that creates a system admin. All 62 tests pass.
 - 2026-12-27: Built the login page and a simple home page with a log out button.
   Login, logout and refresh were checked in the browser.
+- 2026-12-27: Added blocking of repeated wrong passwords. All 67 tests pass.
 
 ## How to start the app
 
@@ -87,6 +89,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-27: Service functions never commit; the API route commits once
   everything succeeds.
 - 2026-12-27: Passwords must be 10 to 128 characters.
+- 2026-12-27: 5 wrong passwords within 15 minutes block that phone number until
+  the 15 minutes have passed, whether or not it has an account.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
