@@ -1,0 +1,73 @@
+"""API routes for logging in and out."""
+
+from fastapi import APIRouter, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+from app.modules.auth.dependencies import (
+    SESSION_COOKIE,
+    CurrentUser,
+    DbSession,
+    SessionToken,
+)
+from app.modules.auth.models import User
+from app.modules.auth.service import (
+    SESSION_LIFETIME,
+    authenticate,
+    end_session,
+    start_session,
+)
+
+router = APIRouter(prefix="/api/auth", tags=["login"])
+
+
+class LoginRequest(BaseModel):
+    phone: str = Field(max_length=30)
+    password: SecretStr = Field(max_length=128)
+
+
+class UserResponse(BaseModel):
+    """What the browser may know about a user. Never includes the password hash."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+    phone: str
+    is_system_admin: bool
+
+
+@router.post("/login", response_model=UserResponse)
+def login(details: LoginRequest, response: Response, db: DbSession) -> User:
+    user = authenticate(db, details.phone, details.password.get_secret_value())
+    if user is None:
+        # The same message every time, so it never reveals who has an account.
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "Wrong phone number or password"
+        )
+
+    token = start_session(db, user)
+    db.commit()
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        httponly=True,  # Page scripts cannot read it.
+        secure=True,  # Sent over HTTPS only. Browsers also allow localhost.
+        samesite="strict",  # Not sent with requests from other websites.
+    )
+    return user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(response: Response, db: DbSession, token: SessionToken = None) -> None:
+    if token:
+        end_session(db, token)
+        db.commit()
+    response.delete_cookie(
+        SESSION_COOKIE, httponly=True, secure=True, samesite="strict"
+    )
+
+
+@router.get("/me", response_model=UserResponse)
+def me(user: CurrentUser) -> User:
+    return user

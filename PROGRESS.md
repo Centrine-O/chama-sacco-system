@@ -2,9 +2,9 @@
 
 ## Next step
 
-Phase 2: add the login, logout and "who am I" API routes with tests. After that:
-a command to create the first system admin, limits on repeated wrong passwords,
-the login page, then minimal groups and memberships tables to hold each person's
+Phase 2: add a command that creates the first system admin (the password is typed
+privately in the terminal). After that: limits on repeated wrong passwords, the
+login page, then minimal groups and memberships tables to hold each person's
 role.
 
 ## Phases
@@ -44,7 +44,9 @@ role.
 - 2026-12-27: Created the users table with its first migration.
 - 2026-12-27: Added Argon2 password hashing with tests.
 - 2026-12-27: Created the login sessions table and the login rules in
-  `backend/app/modules/auth/service.py`. All 52 tests pass.
+  `backend/app/modules/auth/service.py`.
+- 2026-12-27: Added the login, logout and "who am I" API routes. All 58 tests
+  pass.
 
 ## How to start the app
 

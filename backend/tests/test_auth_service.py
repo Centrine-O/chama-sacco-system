@@ -1,14 +1,11 @@
-from collections.abc import Iterator
 from datetime import timedelta
-from pathlib import Path
 
 import pytest
+from conftest import PASSWORD, PHONE
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import Base, create_sqlite_engine
 from app.modules.auth.models import LoginSession, User, utc_now
-from app.modules.auth.passwords import hash_password
 from app.modules.auth.service import (
     authenticate,
     end_session,
@@ -16,29 +13,6 @@ from app.modules.auth.service import (
     normalize_phone,
     start_session,
 )
-
-# Fake details used only in these tests.
-PHONE = "+254700000001"
-PASSWORD = "fake-password-for-tests"
-
-
-@pytest.fixture
-def db(tmp_path: Path) -> Iterator[Session]:
-    engine = create_sqlite_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
-    engine.dispose()
-
-
-@pytest.fixture
-def user(db: Session) -> User:
-    user = User(
-        full_name="Test Member", phone=PHONE, password_hash=hash_password(PASSWORD)
-    )
-    db.add(user)
-    db.commit()
-    return user
 
 
 @pytest.mark.parametrize(
