@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 2: add the login sessions table with its migration. After that: login and
-logout API, then minimal groups and memberships tables to hold each person's
+Phase 2: add the login, logout and "who am I" API routes with tests. After that:
+a command to create the first system admin, limits on repeated wrong passwords,
+the login page, then minimal groups and memberships tables to hold each person's
 role.
 
 ## Phases
@@ -41,7 +42,9 @@ role.
 - 2026-12-27: Set up the frontend with React, TypeScript, Vite and Tailwind CSS.
   Its first page shows whether the API is running. Phase 1 complete.
 - 2026-12-27: Created the users table with its first migration.
-- 2026-12-27: Added Argon2 password hashing with tests. All 34 tests pass.
+- 2026-12-27: Added Argon2 password hashing with tests.
+- 2026-12-27: Created the login sessions table and the login rules in
+  `backend/app/modules/auth/service.py`. All 52 tests pass.
 
 ## How to start the app
 
@@ -74,6 +77,9 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-27: Roles belong to each group, stored on the person's membership. A
   separate `is_system_admin` flag on the user is for running the whole system.
 - 2026-12-27: People log in with their phone number (matches M-Pesa).
+- 2026-12-27: A login lasts 12 hours. Only Kenyan mobile numbers are accepted.
+- 2026-12-27: Service functions never commit; the API route commits once
+  everything succeeds.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
