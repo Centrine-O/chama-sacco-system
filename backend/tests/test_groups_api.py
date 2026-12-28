@@ -37,7 +37,7 @@ def test_system_admin_creates_a_group(admin_client: TestClient) -> None:
     assert created["admin_phone"] == "+254700000005"
     assert created["setup_code"]
     assert admin_client.get("/api/groups").json() == [
-        {"id": created["id"], "name": "Test Chama", "role": None}
+        {"id": created["id"], "name": "Test Chama", "role": None, "membership_id": None}
     ]
 
 
@@ -60,11 +60,16 @@ def test_people_see_only_their_own_groups(
 ) -> None:
     own_group, _ = create_group(db, "Test Chama", "Group Admin", "0700000005")
     create_group(db, "Test SACCO", "Group Admin", "0700000005")
-    add_member(db, own_group.id, user.full_name, PHONE, Role.TREASURER)
+    added = add_member(db, own_group.id, user.full_name, PHONE, Role.TREASURER)
     db.commit()
 
     assert member_client.get("/api/groups").json() == [
-        {"id": own_group.id, "name": "Test Chama", "role": "treasurer"}
+        {
+            "id": own_group.id,
+            "name": "Test Chama",
+            "role": "treasurer",
+            "membership_id": added.membership.id,
+        }
     ]
 
 

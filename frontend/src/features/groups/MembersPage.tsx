@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import TextField from '../../components/TextField'
 import { api, errorMessage } from '../../lib/api'
 import { ROLE_NAMES, type Group, type Role } from './groups'
+import NextOfKinPage from './NextOfKinPage'
 import SetupCodeNotice from './SetupCodeNotice'
 
 type Member = {
@@ -27,6 +28,7 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
   // The latest setup code to pass on. Only one shows at a time, so a code that
   // has been replaced never stays on the page.
   const [notice, setNotice] = useState<{ title: string; member: AddedMember } | null>(null)
+  const [kinMember, setKinMember] = useState<Member | null>(null)
   const [error, setError] = useState('')
   const canSeeDetails = group.role !== 'member'
   const isAdmin = group.role === 'admin'
@@ -86,6 +88,17 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
     return member.needs_setup && canAdd && (isAdmin || member.role === 'member')
   }
 
+  if (kinMember) {
+    return (
+      <NextOfKinPage
+        groupId={group.id}
+        membershipId={kinMember.id}
+        memberName={kinMember.full_name}
+        onBack={() => setKinMember(null)}
+      />
+    )
+  }
+
   return (
     <div className="mt-10">
       <button
@@ -133,7 +146,20 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
                   {members.map((member) => (
                     <tr key={member.id}>
                       <td className="px-4 py-3">
-                        <p className="font-medium">{member.full_name}</p>
+                        <p className="font-medium">
+                          {member.full_name}
+                          {member.id === group.membership_id && ' (you)'}
+                        </p>
+                        {(canAdd || member.id === group.membership_id) && (
+                          <button
+                            type="button"
+                            onClick={() => setKinMember(member)}
+                            aria-label={`Next of kin for ${member.full_name}`}
+                            className="text-sm font-medium text-emerald-800 underline underline-offset-2"
+                          >
+                            Next of kin
+                          </button>
+                        )}
                         {member.needs_setup && (
                           <p className="text-sm text-stone-600">
                             Has not chosen a password yet

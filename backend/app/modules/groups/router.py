@@ -49,6 +49,8 @@ class GroupResponse(BaseModel):
     name: str
     # Your role in the group. Empty if you only see it as system admin.
     role: Role | None
+    # Your own entry in the member list, if you are in the group.
+    membership_id: int | None
 
 
 class AddMemberRequest(BaseModel):
@@ -102,7 +104,7 @@ def create(
 def list_groups(user: CurrentUser, db: DbSession) -> list[GroupResponse]:
     """Your own groups, or every group's name if you are a system admin."""
     query = (
-        select(Group.id, Group.name, Membership.role)
+        select(Group.id, Group.name, Membership.role, Membership.id)
         .outerjoin(
             Membership,
             and_(
@@ -116,8 +118,8 @@ def list_groups(user: CurrentUser, db: DbSession) -> list[GroupResponse]:
     if not user.is_system_admin:
         query = query.where(Membership.id.is_not(None))
     return [
-        GroupResponse(id=group_id, name=name, role=role)
-        for group_id, name, role in db.execute(query)
+        GroupResponse(id=group_id, name=name, role=role, membership_id=membership_id)
+        for group_id, name, role, membership_id in db.execute(query)
     ]
 
 

@@ -2,14 +2,14 @@
 
 ## Next step
 
-Phase 3: add next of kin: who may see and edit it (give options), then the table,
-API and page. That finishes Phase 3.
+Phase 4: ask the user how contributions and shares should work (give options),
+one decision at a time, before creating any tables.
 
 ## Phases
 
 - [x] 1. Project setup, Git and database foundation
 - [x] 2. Login, roles and permissions (admin, treasurer, secretary, member)
-- [ ] 3. Members, groups and next of kin
+- [x] 3. Members, groups and next of kin
 - [ ] 4. Contributions, shares and penalties
 - [ ] 5. Double-entry ledger and chart of accounts
 - [ ] 6. Loans: application, guarantors, approval, schedules, arrears
@@ -67,7 +67,9 @@ API and page. That finishes Phase 3.
 - 2026-12-28: Added replacing a lost setup code, with a "New code" button on the
   members page. Checked in the browser.
 - 2026-12-28: Added changing roles and removing members, for the group admin only.
-  Checked in the browser. All 137 tests pass.
+  Checked in the browser.
+- 2026-12-28: Added next of kin: table, rules, API and page. Checked in the
+  browser. All 150 tests pass. Phase 3 complete.
 
 ## To do later
 
@@ -131,6 +133,9 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   only an ordinary member's. It is refused if the person is in another group.
 - 2026-12-28: A group must always keep an admin who has chosen a password. Removing
   a member ends their access but keeps their history.
+- 2026-12-28: Next of kin can be seen and changed by the member, the group admin
+  and the secretary, nobody else. The app shows who last changed it and when. Each
+  group keeps its own record. The full change history comes in Phase 11.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

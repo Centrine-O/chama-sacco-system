@@ -88,7 +88,7 @@ def replace_setup_code(
     - it is refused if the person is also in another group, because the code
       would open that group's records too.
     """
-    membership, user = _find_member(db, officer.group_id, membership_id)
+    membership, user = find_member(db, officer.group_id, membership_id)
     if officer.role != Role.ADMIN and membership.role != Role.MEMBER:
         raise NotAllowedError("Only the group admin can do this for an officer")
 
@@ -110,7 +110,7 @@ def change_role(
     db: Session, group_id: int, membership_id: int, role: Role
 ) -> tuple[Membership, User]:
     """Give a member a different role in the group."""
-    membership, user = _find_member(db, group_id, membership_id)
+    membership, user = find_member(db, group_id, membership_id)
     if role != Role.ADMIN:
         _keep_one_admin(db, membership)
     membership.role = role
@@ -120,15 +120,16 @@ def change_role(
 
 def remove_member(db: Session, group_id: int, membership_id: int) -> None:
     """End someone's membership. Their history in the group is kept."""
-    membership, _ = _find_member(db, group_id, membership_id)
+    membership, _ = find_member(db, group_id, membership_id)
     _keep_one_admin(db, membership)
     membership.is_active = False
     db.flush()
 
 
-def _find_member(
+def find_member(
     db: Session, group_id: int, membership_id: int
 ) -> tuple[Membership, User]:
+    """Find someone who is currently in this group."""
     row = db.execute(
         select(Membership, User)
         .join(User, User.id == Membership.user_id)

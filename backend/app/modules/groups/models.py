@@ -50,3 +50,24 @@ class Membership(Base):
     # People who leave are deactivated, not deleted, so their history stays.
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class NextOfKin(Base):
+    """Someone to contact, for one member, if something happens to them.
+
+    Kept per membership, because a person may name different relatives in
+    different groups.
+    """
+
+    __tablename__ = "next_of_kin"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    membership_id: Mapped[int] = mapped_column(
+        ForeignKey("memberships.id"), index=True
+    )
+    full_name: Mapped[str] = mapped_column(String(120))
+    relationship: Mapped[str] = mapped_column(String(50))
+    phone: Mapped[str | None] = mapped_column(String(16))
+    # Shown to the member and officers, so that a quiet change is noticed.
+    updated_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(default=utc_now)
