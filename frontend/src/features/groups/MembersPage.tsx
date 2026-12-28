@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import TextField from '../../components/TextField'
 import { api, errorMessage } from '../../lib/api'
+import ContributionsPage from '../contributions/ContributionsPage'
 import { ROLE_NAMES, type Group, type Role } from './groups'
 import NextOfKinPage from './NextOfKinPage'
 import SetupCodeNotice from './SetupCodeNotice'
@@ -29,6 +30,7 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
   // has been replaced never stays on the page.
   const [notice, setNotice] = useState<{ title: string; member: AddedMember } | null>(null)
   const [kinMember, setKinMember] = useState<Member | null>(null)
+  const [showContributions, setShowContributions] = useState(false)
   const [error, setError] = useState('')
   const canSeeDetails = group.role !== 'member'
   const isAdmin = group.role === 'admin'
@@ -88,6 +90,10 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
     return member.needs_setup && canAdd && (isAdmin || member.role === 'member')
   }
 
+  if (showContributions) {
+    return <ContributionsPage group={group} onBack={() => setShowContributions(false)} />
+  }
+
   if (kinMember) {
     return (
       <NextOfKinPage
@@ -109,6 +115,13 @@ export default function MembersPage({ group, onBack, onRolesChanged }: MembersPa
         Back to groups
       </button>
       <h2 className="mt-3 text-xl font-semibold">{group.name}</h2>
+      <button
+        type="button"
+        onClick={() => setShowContributions(true)}
+        className="mt-2 font-medium text-emerald-800 underline underline-offset-2"
+      >
+        Contributions
+      </button>
 
       {notice && (
         <SetupCodeNotice

@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 4, one step at a time: the API and page for setting up contributions and the
-share price (the rules are done, in `contributions/service.py`); working out what each
-member owes and when; recording payments; fines; share counts.
+Phase 4, one step at a time: working out what each member owes and when (ask the
+user first what members who join later owe); recording payments; fines; share counts.
 
 ## Phases
 
@@ -73,6 +72,9 @@ member owes and when; recording payments; fines; share counts.
   browser. All 150 tests pass. Phase 3 complete.
 - 2026-12-28: Phase 4 started. Added the contribution plans table, the group share
   price, and the rules for setting them up. All 176 tests pass.
+- 2026-12-28: Added the API and page for setting up contributions and the share
+  price. All 185 tests pass. Checked in the browser by adding "Monthly savings" to
+  Umoja Chama; setting a share price has not been tried in the browser yet.
 
 ## To do later
 
@@ -148,6 +150,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   give a reason, and the record is kept.
 - 2026-12-28: Contributions are weekly or monthly. Monthly due dates are limited to
   day 1 to 28, because every month has those days.
+- 2026-12-28: Only the group admin sets up contributions and the share price. Every
+  member of the group can see them.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
