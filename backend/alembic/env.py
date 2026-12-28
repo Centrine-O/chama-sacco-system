@@ -10,6 +10,7 @@ from app.core.database import Base
 
 # Import each module's models here so Alembic can see its tables.
 from app.modules.auth import models as auth_models  # noqa: F401
+from app.modules.contributions import models as contribution_models  # noqa: F401
 from app.modules.groups import models as group_models  # noqa: F401
 
 config = context.config

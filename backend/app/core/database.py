@@ -1,8 +1,9 @@
 """SQLite connection, session handling and the base class for all tables."""
 
 from collections.abc import Iterator
+from enum import StrEnum
 
-from sqlalchemy import MetaData, create_engine, event
+from sqlalchemy import Enum, MetaData, create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -20,6 +21,18 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+def text_enum(choices: type[StrEnum], name: str) -> Enum:
+    """A column stored as readable text. The database refuses other values."""
+    return Enum(
+        choices,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=20,
+        values_callable=lambda options: [option.value for option in options],
+    )
 
 
 def create_sqlite_engine(url: str) -> Engine:

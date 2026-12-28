@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 4: ask the user how contributions and shares should work (give options),
-one decision at a time, before creating any tables.
+Phase 4, one step at a time: the API and page for setting up contributions and the
+share price (the rules are done, in `contributions/service.py`); working out what each
+member owes and when; recording payments; fines; share counts.
 
 ## Phases
 
@@ -70,6 +71,8 @@ one decision at a time, before creating any tables.
   Checked in the browser.
 - 2026-12-28: Added next of kin: table, rules, API and page. Checked in the
   browser. All 150 tests pass. Phase 3 complete.
+- 2026-12-28: Phase 4 started. Added the contribution plans table, the group share
+  price, and the rules for setting them up. All 176 tests pass.
 
 ## To do later
 
@@ -136,6 +139,15 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-28: Next of kin can be seen and changed by the member, the group admin
   and the secretary, nobody else. The app shows who last changed it and when. Each
   group keeps its own record. The full change history comes in Phase 11.
+- 2026-12-28: Each group sets up its own contributions, each with a name, a fixed
+  amount that everyone owes, and a due date. Members can pay in parts or ahead.
+- 2026-12-28: Shares are separate from savings. The group sets a share price and
+  marks which contributions buy shares. Dividends (Phase 9) are paid on shares.
+- 2026-12-28: Each contribution has one fixed fine, charged once if it is not fully
+  paid within the group's extra days. The group admin can cancel a fine but must
+  give a reason, and the record is kept.
+- 2026-12-28: Contributions are weekly or monthly. Monthly due dates are limited to
+  day 1 to 28, because every month has those days.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
