@@ -14,13 +14,16 @@ from app.modules.groups.service import (
     AddedMember,
     NotAllowedError,
     add_member,
+    change_role,
     create_group,
+    remove_member,
     replace_setup_code,
 )
 
 router = APIRouter(prefix="/api/groups", tags=["groups"])
 
-# The people who manage the member list.
+GroupAdmin = Annotated[Membership, Depends(require_role(Role.ADMIN))]
+# The people who may add members.
 MemberManager = Annotated[
     Membership, Depends(require_role(Role.ADMIN, Role.SECRETARY))
 ]
@@ -52,6 +55,10 @@ class AddMemberRequest(BaseModel):
     full_name: str
     phone: str
     role: Role = Role.MEMBER
+
+
+class ChangeRoleRequest(BaseModel):
+    role: Role
 
 
 class MemberResponse(BaseModel):
@@ -180,6 +187,41 @@ def replace_code(
 
     db.commit()
     return _describe(member)
+
+
+@router.patch("/{group_id}/members/{membership_id}", response_model=MemberResponse)
+def update_role(
+    group_id: int,
+    membership_id: int,
+    details: ChangeRoleRequest,
+    _: GroupAdmin,
+    db: DbSession,
+) -> MemberResponse:
+    try:
+        membership, user = change_role(db, group_id, membership_id, details.role)
+    except ValueError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
+
+    db.commit()
+    return MemberResponse(
+        id=membership.id,
+        full_name=user.full_name,
+        role=membership.role,
+        phone=user.phone,
+        needs_setup=user.password_hash is None,
+    )
+
+
+@router.delete(
+    "/{group_id}/members/{membership_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+def remove(group_id: int, membership_id: int, _: GroupAdmin, db: DbSession) -> None:
+    """Remove someone who is leaving the group. Their history is kept."""
+    try:
+        remove_member(db, group_id, membership_id)
+    except ValueError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
+    db.commit()
 
 
 def _describe(added: AddedMember) -> AddedMemberResponse:

@@ -18,16 +18,19 @@ type AddedMember = Member & { phone: string; setup_code: string | null }
 type MembersPageProps = {
   group: Group
   onBack: () => void
+  /** Called after a change that could affect your own role in the group. */
+  onRolesChanged: () => Promise<void>
 }
 
-export default function MembersPage({ group, onBack }: MembersPageProps) {
+export default function MembersPage({ group, onBack, onRolesChanged }: MembersPageProps) {
   const [members, setMembers] = useState<Member[] | null>(null)
   // The latest setup code to pass on. Only one shows at a time, so a code that
   // has been replaced never stays on the page.
   const [notice, setNotice] = useState<{ title: string; member: AddedMember } | null>(null)
   const [error, setError] = useState('')
   const canSeeDetails = group.role !== 'member'
-  const canAdd = group.role === 'admin' || group.role === 'secretary'
+  const isAdmin = group.role === 'admin'
+  const canAdd = isAdmin || group.role === 'secretary'
 
   const loadMembers = useCallback(async () => {
     try {
@@ -58,8 +61,29 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
     }
   }
 
+  async function changeRole(member: Member, role: Role) {
+    if (!window.confirm(`Change ${member.full_name}'s role to ${ROLE_NAMES[role]}?`)) return
+    await saveChange(() => api(`/groups/${group.id}/members/${member.id}`, 'PATCH', { role }))
+  }
+
+  async function removeMember(member: Member) {
+    const question = `Remove ${member.full_name} from ${group.name}? They lose access now, but their history is kept.`
+    if (!window.confirm(question)) return
+    await saveChange(() => api(`/groups/${group.id}/members/${member.id}`, 'DELETE'))
+  }
+
+  async function saveChange(change: () => Promise<unknown>) {
+    setError('')
+    try {
+      await change()
+      await Promise.all([loadMembers(), onRolesChanged()])
+    } catch (caught) {
+      setError(errorMessage(caught))
+    }
+  }
+
   function canReplaceCode(member: Member) {
-    return member.needs_setup && canAdd && (group.role === 'admin' || member.role === 'member')
+    return member.needs_setup && canAdd && (isAdmin || member.role === 'member')
   }
 
   return (
@@ -82,7 +106,7 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
         />
       )}
 
-      <div className="mt-6 grid items-start gap-8 md:grid-cols-2">
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
         <section>
           <h3 className="text-lg font-semibold">Members{members && ` (${members.length})`}</h3>
           {error && (
@@ -98,6 +122,11 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
                     <th className="px-4 py-2 font-medium">Name</th>
                     <th className="px-4 py-2 font-medium">Role</th>
                     {canSeeDetails && <th className="px-4 py-2 font-medium">Phone</th>}
+                    {isAdmin && (
+                      <th className="px-4 py-2">
+                        <span className="sr-only">Remove</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-200">
@@ -113,7 +142,7 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
                                 type="button"
                                 onClick={() => void replaceCode(member)}
                                 aria-label={`New code for ${member.full_name}`}
-                                className="ml-2 font-medium text-emerald-800 underline underline-offset-2"
+                                className="block font-medium text-emerald-800 underline underline-offset-2"
                               >
                                 New code
                               </button>
@@ -121,9 +150,31 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3">{ROLE_NAMES[member.role]}</td>
+                      <td className="px-4 py-3">
+                        {isAdmin ? (
+                          <RoleSelect
+                            aria-label={`Role of ${member.full_name}`}
+                            value={member.role}
+                            onChange={(role) => void changeRole(member, role)}
+                          />
+                        ) : (
+                          ROLE_NAMES[member.role]
+                        )}
+                      </td>
                       {canSeeDetails && (
                         <td className="px-4 py-3 whitespace-nowrap">{member.phone}</td>
+                      )}
+                      {isAdmin && (
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => void removeMember(member)}
+                            aria-label={`Remove ${member.full_name}`}
+                            className="text-sm font-medium text-red-700 underline underline-offset-2"
+                          >
+                            Remove
+                          </button>
+                        </td>
                       )}
                     </tr>
                   ))}
@@ -136,7 +187,7 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
         {canAdd && (
           <AddMember
             groupId={group.id}
-            canChooseRole={group.role === 'admin'}
+            canChooseRole={isAdmin}
             onAdded={async (member) => {
               setNotice({ title: `${member.full_name} was added.`, member })
               await loadMembers()
@@ -145,6 +196,28 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
         )}
       </div>
     </div>
+  )
+}
+
+type RoleSelectProps = {
+  value: Role
+  onChange: (role: Role) => void
+  'aria-label'?: string
+}
+
+function RoleSelect({ value, onChange, 'aria-label': ariaLabel }: RoleSelectProps) {
+  return (
+    <select
+      aria-label={ariaLabel}
+      className="mt-1 w-full min-w-40 rounded-md border border-stone-400 bg-white px-3 py-2 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700"
+      value={value}
+      onChange={(event) => onChange(event.target.value as Role)}
+    >
+      <option value="member">{ROLE_NAMES.member}</option>
+      <option value="secretary">{ROLE_NAMES.secretary}</option>
+      <option value="treasurer">{ROLE_NAMES.treasurer}</option>
+      <option value="admin">{ROLE_NAMES.admin}</option>
+    </select>
   )
 }
 
@@ -212,16 +285,7 @@ function AddMember({ groupId, canChooseRole, onAdded }: AddMemberProps) {
         {canChooseRole && (
           <label className="block text-sm font-medium">
             Role
-            <select
-              className="mt-1 w-full rounded-md border border-stone-400 bg-white px-3 py-2 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700"
-              value={role}
-              onChange={(event) => setRole(event.target.value as Role)}
-            >
-              <option value="member">{ROLE_NAMES.member}</option>
-              <option value="secretary">{ROLE_NAMES.secretary}</option>
-              <option value="treasurer">{ROLE_NAMES.treasurer}</option>
-              <option value="admin">{ROLE_NAMES.admin}</option>
-            </select>
+            <RoleSelect value={role} onChange={setRole} />
           </label>
         )}
         {error && (

@@ -2,8 +2,8 @@
 
 ## Next step
 
-Phase 3: let the group admin change a member's role and remove members who leave.
-A group must always keep at least one active admin. After that: next of kin.
+Phase 3: add next of kin: who may see and edit it (give options), then the table,
+API and page. That finishes Phase 3.
 
 ## Phases
 
@@ -65,7 +65,9 @@ A group must always keep at least one active admin. After that: next of kin.
 - 2026-12-27: Built the members page. Checked in the browser by adding a fake
   treasurer, Otieno Test, to Umoja Chama.
 - 2026-12-28: Added replacing a lost setup code, with a "New code" button on the
-  members page. Checked in the browser. All 128 tests pass.
+  members page. Checked in the browser.
+- 2026-12-28: Added changing roles and removing members, for the group admin only.
+  Checked in the browser. All 137 tests pass.
 
 ## To do later
 
@@ -127,6 +129,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   members only. Only officers see members' phone numbers.
 - 2026-12-27: Group admins can replace anyone's lost setup code, and secretaries
   only an ordinary member's. It is refused if the person is in another group.
+- 2026-12-28: A group must always keep an admin who has chosen a password. Removing
+  a member ends their access but keeps their history.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

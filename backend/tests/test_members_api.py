@@ -1,5 +1,3 @@
-from collections.abc import Callable
-
 import pytest
 from conftest import PASSWORD, PHONE
 from fastapi.testclient import TestClient
@@ -11,28 +9,6 @@ from app.modules.groups.models import Group, Role
 from app.modules.groups.service import add_member, create_group
 
 NEW_PERSON = {"full_name": "New Member", "phone": "0700000006"}
-
-
-@pytest.fixture
-def group(db: Session) -> Group:
-    group, _ = create_group(db, "Test Chama", "Group Admin", "0700000005")
-    db.commit()
-    return group
-
-
-@pytest.fixture
-def log_in_as(
-    client: TestClient, db: Session, group: Group, user: User
-) -> Callable[[Role], TestClient]:
-    """Give the test user a role in the group, and log them in."""
-
-    def log_in(role: Role) -> TestClient:
-        add_member(db, group.id, user.full_name, PHONE, role)
-        db.commit()
-        client.post("/api/auth/login", json={"phone": PHONE, "password": PASSWORD})
-        return client
-
-    return log_in
 
 
 def test_group_admin_can_appoint_a_treasurer(log_in_as, group: Group) -> None:

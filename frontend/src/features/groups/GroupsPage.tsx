@@ -15,7 +15,7 @@ type CreatedGroup = {
 
 export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }) {
   const [groups, setGroups] = useState<Group[] | null>(null)
-  const [openGroup, setOpenGroup] = useState<Group | null>(null)
+  const [openGroupId, setOpenGroupId] = useState<number | null>(null)
   const [error, setError] = useState('')
 
   const loadGroups = useCallback(async () => {
@@ -31,7 +31,17 @@ export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }
     void loadGroups()
   }, [loadGroups])
 
-  if (openGroup) return <MembersPage group={openGroup} onBack={() => setOpenGroup(null)} />
+  // Looked up each time, so losing your place in a group closes its page.
+  const openGroup = groups?.find((group) => group.id === openGroupId && group.role)
+  if (openGroup) {
+    return (
+      <MembersPage
+        group={openGroup}
+        onBack={() => setOpenGroupId(null)}
+        onRolesChanged={loadGroups}
+      />
+    )
+  }
 
   return (
     <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
@@ -57,7 +67,7 @@ export default function GroupsPage({ isSystemAdmin }: { isSystemAdmin: boolean }
                   <>
                     <button
                       type="button"
-                      onClick={() => setOpenGroup(group)}
+                      onClick={() => setOpenGroupId(group.id)}
                       className="text-left font-medium text-emerald-800 underline underline-offset-2"
                     >
                       {group.name}

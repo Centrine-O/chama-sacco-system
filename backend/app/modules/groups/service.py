@@ -88,19 +88,7 @@ def replace_setup_code(
     - it is refused if the person is also in another group, because the code
       would open that group's records too.
     """
-    row = db.execute(
-        select(Membership, User)
-        .join(User, User.id == Membership.user_id)
-        .where(
-            Membership.id == membership_id,
-            Membership.group_id == officer.group_id,
-            Membership.is_active,
-        )
-    ).one_or_none()
-    if row is None:
-        raise ValueError("That person is not in this group")
-    membership, user = row
-
+    membership, user = _find_member(db, officer.group_id, membership_id)
     if officer.role != Role.ADMIN and membership.role != Role.MEMBER:
         raise NotAllowedError("Only the group admin can do this for an officer")
 
@@ -116,3 +104,63 @@ def replace_setup_code(
 
     setup_code = issue_setup_code(db, user)
     return AddedMember(user=user, membership=membership, setup_code=setup_code)
+
+
+def change_role(
+    db: Session, group_id: int, membership_id: int, role: Role
+) -> tuple[Membership, User]:
+    """Give a member a different role in the group."""
+    membership, user = _find_member(db, group_id, membership_id)
+    if role != Role.ADMIN:
+        _keep_one_admin(db, membership)
+    membership.role = role
+    db.flush()
+    return membership, user
+
+
+def remove_member(db: Session, group_id: int, membership_id: int) -> None:
+    """End someone's membership. Their history in the group is kept."""
+    membership, _ = _find_member(db, group_id, membership_id)
+    _keep_one_admin(db, membership)
+    membership.is_active = False
+    db.flush()
+
+
+def _find_member(
+    db: Session, group_id: int, membership_id: int
+) -> tuple[Membership, User]:
+    row = db.execute(
+        select(Membership, User)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            Membership.id == membership_id,
+            Membership.group_id == group_id,
+            Membership.is_active,
+        )
+    ).one_or_none()
+    if row is None:
+        raise ValueError("That person is not in this group")
+    return row[0], row[1]
+
+
+def _keep_one_admin(db: Session, leaving: Membership) -> None:
+    """Refuse a change that would leave the group with no admin able to log in."""
+    if leaving.role != Role.ADMIN:
+        return
+    another_admin = db.scalar(
+        select(Membership.id)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            Membership.group_id == leaving.group_id,
+            Membership.id != leaving.id,
+            Membership.role == Role.ADMIN,
+            Membership.is_active,
+            User.is_active,
+            User.password_hash.is_not(None),
+        )
+        .limit(1)
+    )
+    if another_admin is None:
+        raise ValueError(
+            "The group needs another admin who has chosen a password first"
+        )
