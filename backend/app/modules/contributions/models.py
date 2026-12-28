@@ -60,3 +60,27 @@ class ContributionPlan(Base):
     # Contributions the group stops collecting are kept, with their history.
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class ContributionDue(Base):
+    """What one member owes for one contribution on one due date.
+
+    The amount is copied from the plan, so what was already owed never changes
+    if the plan does.
+    """
+
+    __tablename__ = "contribution_dues"
+    __table_args__ = (
+        # Nobody can be charged twice for the same date.
+        UniqueConstraint("membership_id", "plan_id", "due_on"),
+        CheckConstraint("amount_cents > 0", name="amount_is_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    membership_id: Mapped[int] = mapped_column(ForeignKey("memberships.id"))
+    plan_id: Mapped[int] = mapped_column(
+        ForeignKey("contribution_plans.id"), index=True
+    )
+    due_on: Mapped[date]
+    amount_cents: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)

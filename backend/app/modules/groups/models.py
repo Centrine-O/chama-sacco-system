@@ -42,6 +42,8 @@ class Membership(Base):
     # People who leave are deactivated, not deleted, so their history stays.
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+    # When they last came back after leaving. They owe nothing for the time away.
+    rejoined_at: Mapped[datetime | None]
 
 
 class NextOfKin(Base):

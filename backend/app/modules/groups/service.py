@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modules.auth.models import User
+from app.modules.auth.models import User, utc_now
 from app.modules.auth.service import create_user, issue_setup_code, normalize_phone
+from app.modules.contributions.dues import record_member_dues
+from app.modules.contributions.schedule import kenyan_date
 from app.modules.groups.models import Group, Membership, Role
 
 
@@ -73,6 +75,7 @@ def add_member(
         # Someone who left is coming back, so their history stays connected.
         membership.is_active = True
         membership.role = role
+        membership.rejoined_at = utc_now()
 
     db.flush()
     return AddedMember(user=user, membership=membership, setup_code=setup_code)
@@ -119,9 +122,10 @@ def change_role(
 
 
 def remove_member(db: Session, group_id: int, membership_id: int) -> None:
-    """End someone's membership. Their history in the group is kept."""
+    """End someone's membership. Their history, and what they owe, is kept."""
     membership, _ = find_member(db, group_id, membership_id)
     _keep_one_admin(db, membership)
+    record_member_dues(db, membership, kenyan_date(utc_now()))
     membership.is_active = False
     db.flush()
 
