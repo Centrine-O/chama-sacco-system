@@ -2,11 +2,8 @@
 
 ## Next step
 
-Phase 3: add replacing a lost setup code. After that: changing roles, removing
-members, then next of kin.
-
-Remember when replacing a lost code: only the group that created the account may
-do it, or another group's officer could take over the account.
+Phase 3: let the group admin change a member's role and remove members who leave.
+A group must always keep at least one active admin. After that: next of kin.
 
 ## Phases
 
@@ -67,10 +64,14 @@ do it, or another group's officer could take over the account.
   pass.
 - 2026-12-27: Built the members page. Checked in the browser by adding a fake
   treasurer, Otieno Test, to Umoja Chama.
+- 2026-12-28: Added replacing a lost setup code, with a "New code" button on the
+  members page. Checked in the browser. All 128 tests pass.
 
 ## To do later
 
 - Forgotten passwords: there is no way to reset one yet.
+- Lost setup codes for people in two groups: only the system admin should be able
+  to replace these, and there is no page for it yet.
 
 ## How to start the app
 
@@ -124,6 +125,8 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   setup code. Otherwise that group's officer could take over their account.
 - 2026-12-27: Group admins add anyone with any role. Secretaries add ordinary
   members only. Only officers see members' phone numbers.
+- 2026-12-27: Group admins can replace anyone's lost setup code, and secretaries
+  only an ordinary member's. It is refused if the person is in another group.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

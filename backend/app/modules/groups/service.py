@@ -14,6 +14,10 @@ from app.modules.auth.service import create_user, issue_setup_code, normalize_ph
 from app.modules.groups.models import Group, Membership, Role
 
 
+class NotAllowedError(Exception):
+    """The person's role does not let them do this. The message says why."""
+
+
 @dataclass(frozen=True)
 class AddedMember:
     user: User
@@ -71,4 +75,44 @@ def add_member(
         membership.role = role
 
     db.flush()
+    return AddedMember(user=user, membership=membership, setup_code=setup_code)
+
+
+def replace_setup_code(
+    db: Session, officer: Membership, membership_id: int
+) -> AddedMember:
+    """Give a new setup code to a member of the officer's group who lost theirs.
+
+    Whoever holds a code can take over an account that is not set up yet, so:
+    - a secretary can only do this for ordinary members, not for officers
+    - it is refused if the person is also in another group, because the code
+      would open that group's records too.
+    """
+    row = db.execute(
+        select(Membership, User)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            Membership.id == membership_id,
+            Membership.group_id == officer.group_id,
+            Membership.is_active,
+        )
+    ).one_or_none()
+    if row is None:
+        raise ValueError("That person is not in this group")
+    membership, user = row
+
+    if officer.role != Role.ADMIN and membership.role != Role.MEMBER:
+        raise NotAllowedError("Only the group admin can do this for an officer")
+
+    group_count = db.scalar(
+        select(func.count())
+        .select_from(Membership)
+        .where(Membership.user_id == user.id)
+    )
+    if group_count > 1:
+        raise ValueError(
+            "This person is also in another group. Ask the system admin for help"
+        )
+
+    setup_code = issue_setup_code(db, user)
     return AddedMember(user=user, membership=membership, setup_code=setup_code)

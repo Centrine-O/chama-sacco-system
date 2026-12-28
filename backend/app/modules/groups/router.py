@@ -10,9 +10,20 @@ from app.modules.auth.dependencies import CurrentUser, DbSession, SystemAdmin
 from app.modules.auth.models import User
 from app.modules.groups.dependencies import AnyMember, require_role
 from app.modules.groups.models import Group, Membership, Role
-from app.modules.groups.service import add_member, create_group
+from app.modules.groups.service import (
+    AddedMember,
+    NotAllowedError,
+    add_member,
+    create_group,
+    replace_setup_code,
+)
 
 router = APIRouter(prefix="/api/groups", tags=["groups"])
+
+# The people who manage the member list.
+MemberManager = Annotated[
+    Membership, Depends(require_role(Role.ADMIN, Role.SECRETARY))
+]
 
 
 class CreateGroupRequest(BaseModel):
@@ -47,8 +58,9 @@ class MemberResponse(BaseModel):
     id: int
     full_name: str
     role: Role
-    # Only officers see phone numbers. Empty for ordinary members.
+    # Only officers see the details below. They are empty for ordinary members.
     phone: str | None
+    needs_setup: bool | None
 
 
 class AddedMemberResponse(MemberResponse):
@@ -113,13 +125,14 @@ def list_members(
         .where(Membership.group_id == group_id, Membership.is_active)
         .order_by(User.full_name, Membership.id)
     )
-    can_see_phones = viewer.role != Role.MEMBER
+    can_see_details = viewer.role != Role.MEMBER
     return [
         MemberResponse(
             id=membership.id,
             full_name=user.full_name,
             role=membership.role,
-            phone=user.phone if can_see_phones else None,
+            phone=user.phone if can_see_details else None,
+            needs_setup=user.password_hash is None if can_see_details else None,
         )
         for membership, user in rows
     ]
@@ -133,7 +146,7 @@ def list_members(
 def add(
     group_id: int,
     details: AddMemberRequest,
-    officer: Annotated[Membership, Depends(require_role(Role.ADMIN, Role.SECRETARY))],
+    officer: MemberManager,
     db: DbSession,
 ) -> AddedMemberResponse:
     # Otherwise a secretary could give someone more power than their own.
@@ -147,10 +160,34 @@ def add(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
 
     db.commit()
+    return _describe(added)
+
+
+@router.post(
+    "/{group_id}/members/{membership_id}/setup-code",
+    response_model=AddedMemberResponse,
+)
+def replace_code(
+    membership_id: int, officer: MemberManager, db: DbSession
+) -> AddedMemberResponse:
+    """Replace a lost setup code. The old code stops working."""
+    try:
+        member = replace_setup_code(db, officer, membership_id)
+    except NotAllowedError as error:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(error)) from None
+    except ValueError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
+
+    db.commit()
+    return _describe(member)
+
+
+def _describe(added: AddedMember) -> AddedMemberResponse:
     return AddedMemberResponse(
         id=added.membership.id,
         full_name=added.user.full_name,
         role=added.membership.role,
         phone=added.user.phone,
+        needs_setup=added.user.password_hash is None,
         setup_code=added.setup_code,
     )

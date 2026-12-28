@@ -8,8 +8,9 @@ type Member = {
   id: number
   full_name: string
   role: Role
-  /** Null unless you are an officer. */
+  /** These two are null unless you are an officer. */
   phone: string | null
+  needs_setup: boolean | null
 }
 
 type AddedMember = Member & { phone: string; setup_code: string | null }
@@ -21,8 +22,11 @@ type MembersPageProps = {
 
 export default function MembersPage({ group, onBack }: MembersPageProps) {
   const [members, setMembers] = useState<Member[] | null>(null)
+  // The latest setup code to pass on. Only one shows at a time, so a code that
+  // has been replaced never stays on the page.
+  const [notice, setNotice] = useState<{ title: string; member: AddedMember } | null>(null)
   const [error, setError] = useState('')
-  const canSeePhones = group.role !== 'member'
+  const canSeeDetails = group.role !== 'member'
   const canAdd = group.role === 'admin' || group.role === 'secretary'
 
   const loadMembers = useCallback(async () => {
@@ -38,6 +42,26 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
     void loadMembers()
   }, [loadMembers])
 
+  async function replaceCode(member: Member) {
+    setError('')
+    try {
+      const updated = await api<AddedMember>(
+        `/groups/${group.id}/members/${member.id}/setup-code`,
+        'POST',
+      )
+      setNotice({
+        title: `New code for ${updated.full_name}. The old one no longer works.`,
+        member: updated,
+      })
+    } catch (caught) {
+      setError(errorMessage(caught))
+    }
+  }
+
+  function canReplaceCode(member: Member) {
+    return member.needs_setup && canAdd && (group.role === 'admin' || member.role === 'member')
+  }
+
   return (
     <div className="mt-10">
       <button
@@ -48,6 +72,15 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
         Back to groups
       </button>
       <h2 className="mt-3 text-xl font-semibold">{group.name}</h2>
+
+      {notice && (
+        <SetupCodeNotice
+          title={notice.title}
+          personName={notice.member.full_name}
+          phone={notice.member.phone}
+          setupCode={notice.member.setup_code}
+        />
+      )}
 
       <div className="mt-6 grid items-start gap-8 md:grid-cols-2">
         <section>
@@ -64,15 +97,32 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
                   <tr>
                     <th className="px-4 py-2 font-medium">Name</th>
                     <th className="px-4 py-2 font-medium">Role</th>
-                    {canSeePhones && <th className="px-4 py-2 font-medium">Phone</th>}
+                    {canSeeDetails && <th className="px-4 py-2 font-medium">Phone</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-200">
                   {members.map((member) => (
                     <tr key={member.id}>
-                      <td className="px-4 py-3 font-medium">{member.full_name}</td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium">{member.full_name}</p>
+                        {member.needs_setup && (
+                          <p className="text-sm text-stone-600">
+                            Has not chosen a password yet
+                            {canReplaceCode(member) && (
+                              <button
+                                type="button"
+                                onClick={() => void replaceCode(member)}
+                                aria-label={`New code for ${member.full_name}`}
+                                className="ml-2 font-medium text-emerald-800 underline underline-offset-2"
+                              >
+                                New code
+                              </button>
+                            )}
+                          </p>
+                        )}
+                      </td>
                       <td className="px-4 py-3">{ROLE_NAMES[member.role]}</td>
-                      {canSeePhones && (
+                      {canSeeDetails && (
                         <td className="px-4 py-3 whitespace-nowrap">{member.phone}</td>
                       )}
                     </tr>
@@ -87,7 +137,10 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
           <AddMember
             groupId={group.id}
             canChooseRole={group.role === 'admin'}
-            onAdded={loadMembers}
+            onAdded={async (member) => {
+              setNotice({ title: `${member.full_name} was added.`, member })
+              await loadMembers()
+            }}
           />
         )}
       </div>
@@ -98,33 +151,29 @@ export default function MembersPage({ group, onBack }: MembersPageProps) {
 type AddMemberProps = {
   groupId: number
   canChooseRole: boolean
-  onAdded: () => Promise<void>
+  onAdded: (member: AddedMember) => Promise<void>
 }
 
 function AddMember({ groupId, canChooseRole, onAdded }: AddMemberProps) {
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [role, setRole] = useState<Role>('member')
-  const [added, setAdded] = useState<AddedMember | null>(null)
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
   async function addMember() {
     setError('')
-    setAdded(null)
     setIsSaving(true)
     try {
-      setAdded(
-        await api<AddedMember>(`/groups/${groupId}/members`, 'POST', {
-          full_name: fullName,
-          phone,
-          role,
-        }),
-      )
+      const added = await api<AddedMember>(`/groups/${groupId}/members`, 'POST', {
+        full_name: fullName,
+        phone,
+        role,
+      })
       setFullName('')
       setPhone('')
       setRole('member')
-      await onAdded()
+      await onAdded(added)
     } catch (caught) {
       setError(errorMessage(caught))
     } finally {
@@ -188,15 +237,6 @@ function AddMember({ groupId, canChooseRole, onAdded }: AddMemberProps) {
           {isSaving ? 'Adding...' : 'Add member'}
         </button>
       </form>
-
-      {added && (
-        <SetupCodeNotice
-          title={`${added.full_name} was added.`}
-          personName={added.full_name}
-          phone={added.phone}
-          setupCode={added.setup_code}
-        />
-      )}
     </section>
   )
 }
