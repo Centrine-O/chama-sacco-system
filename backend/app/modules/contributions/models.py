@@ -84,3 +84,50 @@ class ContributionDue(Base):
     due_on: Mapped[date]
     amount_cents: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+
+
+class PaymentMethod(StrEnum):
+    CASH = "cash"
+    MPESA = "mpesa"
+    BANK = "bank"
+
+
+class ContributionPayment(Base):
+    """Money a member paid towards one contribution.
+
+    Payments clear the member's oldest dues first, and anything extra counts
+    towards the next ones. That is worked out from the totals, not stored.
+    Mistakes are cancelled with a reason, never edited or deleted.
+    """
+
+    __tablename__ = "contribution_payments"
+    __table_args__ = (
+        CheckConstraint("amount_cents > 0", name="amount_is_positive"),
+        CheckConstraint(
+            "(cancelled_at IS NULL AND cancelled_by_id IS NULL"
+            " AND cancel_reason IS NULL)"
+            " OR (cancelled_at IS NOT NULL AND cancelled_by_id IS NOT NULL"
+            " AND cancel_reason IS NOT NULL)",
+            name="cancellation_is_complete",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    membership_id: Mapped[int] = mapped_column(
+        ForeignKey("memberships.id"), index=True
+    )
+    plan_id: Mapped[int] = mapped_column(
+        ForeignKey("contribution_plans.id"), index=True
+    )
+    amount_cents: Mapped[int]
+    paid_on: Mapped[date]
+    method: Mapped[PaymentMethod] = mapped_column(
+        text_enum(PaymentMethod, "method")
+    )
+    # Such as an M-Pesa code. One code may cover several contributions.
+    reference: Mapped[str | None] = mapped_column(String(50))
+    recorded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+    cancelled_at: Mapped[datetime | None]
+    cancelled_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    cancel_reason: Mapped[str | None] = mapped_column(String(200))

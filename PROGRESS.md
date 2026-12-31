@@ -2,8 +2,8 @@
 
 ## Next step
 
-Phase 4, one step at a time: recording payments (ask the user first how a payment is
-shared out); showing who has paid and who is behind; fines; share counts.
+Phase 4, one step at a time: working out who has paid and who is behind
+(oldest debt first); the API and page for payments; fines; share counts.
 
 Any future change to a contribution (new amount, or stopping it) must first call
 `record_group_dues`, so that what was already owed is kept.
@@ -80,6 +80,8 @@ Any future change to a contribution (new amount, or stopping it) must first call
   Umoja Chama; setting a share price has not been tried in the browser yet.
 - 2026-12-28: Added due dates and the record of what each member owes, including
   people who leave or come back. Nothing shows it in the app yet. All 202 tests pass.
+- 2026-12-28: Added the payments table and the rules for recording and cancelling
+  payments (`contributions/payments.py`). All 216 tests pass.
 
 ## To do later
 
@@ -159,6 +161,9 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
   member of the group can see them.
 - 2026-12-28: Someone who joins later owes only what falls due after the day they
   join. They can still pay extra to catch up.
+- 2026-12-28: The treasurer picks which contribution a payment is for, and it clears
+  the oldest debt first. Anything extra counts towards the next due date.
+- 2026-12-28: A wrong payment is cancelled with a reason, never edited or deleted.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.
