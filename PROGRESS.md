@@ -2,9 +2,8 @@
 
 ## Next step
 
-Phase 4, one step at a time: the page for recording payments and seeing who is
-behind (the routes are done, in `contributions/payments_router.py`); fines; share
-counts.
+Phase 4, one step at a time: fines for late contributions, which the group
+admin can cancel with a reason (ask the user how fines are paid); share counts.
 
 Any future change to a contribution (new amount, or stopping it) must first call
 `record_group_dues`, so that what was already owed is kept.
@@ -86,6 +85,8 @@ Any future change to a contribution (new amount, or stopping it) must first call
 - 2026-12-31: Added working out who has paid, who is behind and who has paid ahead
   (`contributions/accounts.py`). All 231 tests pass.
 - 2026-12-31: Added the API routes for payments and accounts. All 246 tests pass.
+- 2026-12-31: Added the payments page. Otieno Test (treasurer) now has a password.
+  Recording and cancelling a payment were checked in the browser.
 
 ## To do later
 

@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import FormCard from '../../components/FormCard'
+import SelectField from '../../components/SelectField'
 import TextField from '../../components/TextField'
 import { api, errorMessage } from '../../lib/api'
+import { formatCents, formatDate, today } from '../../lib/format'
 import type { Group } from '../groups/groups'
 
 type Purpose = 'savings' | 'shares' | 'welfare'
@@ -30,12 +33,6 @@ const PURPOSE_NAMES: Record<Purpose, string> = {
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MONTH_DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1))
 
-/** 125050 becomes "KES 1,250.50". */
-function formatCents(cents: number): string {
-  const shillings = Math.floor(cents / 100).toLocaleString('en-KE')
-  return `KES ${shillings}.${String(cents % 100).padStart(2, '0')}`
-}
-
 function describeDueDay(plan: Plan): string {
   return plan.frequency === 'weekly'
     ? `Every ${WEEKDAYS[plan.due_day - 1]}`
@@ -47,17 +44,6 @@ function describeFine(plan: Plan): string {
   if (plan.grace_days === 0) return `${formatCents(plan.fine_cents)} if late`
   const days = plan.grace_days === 1 ? '1 day' : `${plan.grace_days} days`
   return `${formatCents(plan.fine_cents)} if more than ${days} late`
-}
-
-function formatDate(isoDate: string): string {
-  return new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-KE', { dateStyle: 'medium' })
-}
-
-/** Today in the person's own time zone, as a date box needs it. */
-function today(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${String(now.getDate()).padStart(2, '0')}`
 }
 
 export default function ContributionsPage({ group, onBack }: { group: Group; onBack: () => void }) {
@@ -171,7 +157,7 @@ function AddContribution({ url, onSaved }: FormProps) {
   }
 
   return (
-    <SettingsForm title="Add a contribution" button="Add contribution" save={save}>
+    <FormCard title="Add a contribution" button="Add contribution" save={save}>
       <TextField
         label="Name"
         required
@@ -181,13 +167,13 @@ function AddContribution({ url, onSaved }: FormProps) {
         value={name}
         onChange={setName}
       />
-      <Choice label="Purpose" value={purpose} onChange={(value) => setPurpose(value as Purpose)}>
+      <SelectField label="Purpose" value={purpose} onChange={(value) => setPurpose(value as Purpose)}>
         {Object.entries(PURPOSE_NAMES).map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>
         ))}
-      </Choice>
+      </SelectField>
       <TextField
         label="Amount each member pays (KES)"
         inputMode="decimal"
@@ -197,7 +183,7 @@ function AddContribution({ url, onSaved }: FormProps) {
         value={amount}
         onChange={setAmount}
       />
-      <Choice
+      <SelectField
         label="How often"
         value={frequency}
         onChange={(value) => {
@@ -207,8 +193,8 @@ function AddContribution({ url, onSaved }: FormProps) {
       >
         <option value="monthly">Every month</option>
         <option value="weekly">Every week</option>
-      </Choice>
-      <Choice
+      </SelectField>
+      <SelectField
         label={frequency === 'weekly' ? 'Due day' : 'Due day of the month'}
         value={dueDay}
         onChange={setDueDay}
@@ -220,7 +206,7 @@ function AddContribution({ url, onSaved }: FormProps) {
               </option>
             ))
           : MONTH_DAYS.map((day) => <option key={day}>{day}</option>)}
-      </Choice>
+      </SelectField>
       <TextField
         label="Starts on"
         type="date"
@@ -246,7 +232,7 @@ function AddContribution({ url, onSaved }: FormProps) {
         value={graceDays}
         onChange={setGraceDays}
       />
-    </SettingsForm>
+    </FormCard>
   )
 }
 
@@ -260,7 +246,7 @@ function SetSharePrice({ url, onSaved }: FormProps) {
   }
 
   return (
-    <SettingsForm title="Share price" button="Save share price" save={save}>
+    <FormCard title="Share price" button="Save share price" save={save}>
       <TextField
         label="Price of one share (KES)"
         inputMode="decimal"
@@ -270,79 +256,6 @@ function SetSharePrice({ url, onSaved }: FormProps) {
         value={price}
         onChange={setPrice}
       />
-    </SettingsForm>
-  )
-}
-
-type SettingsFormProps = {
-  title: string
-  button: string
-  save: () => Promise<void>
-  children: ReactNode
-}
-
-function SettingsForm({ title, button, save, children }: SettingsFormProps) {
-  const [error, setError] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-
-  async function submit() {
-    setError('')
-    setIsSaving(true)
-    try {
-      await save()
-    } catch (caught) {
-      setError(errorMessage(caught))
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  return (
-    <section className="rounded-lg border border-stone-200 bg-white p-6">
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <form
-        className="mt-4 space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-      >
-        {children}
-        {error && (
-          <p role="alert" className="text-sm font-medium text-red-700">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60"
-        >
-          {isSaving ? 'Saving...' : button}
-        </button>
-      </form>
-    </section>
-  )
-}
-
-type ChoiceProps = {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  children: ReactNode
-}
-
-function Choice({ label, value, onChange, children }: ChoiceProps) {
-  return (
-    <label className="block text-sm font-medium">
-      {label}
-      <select
-        className="mt-1 w-full rounded-md border border-stone-400 bg-white px-3 py-2 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {children}
-      </select>
-    </label>
+    </FormCard>
   )
 }
