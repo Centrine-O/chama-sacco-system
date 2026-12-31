@@ -2,8 +2,9 @@
 
 ## Next step
 
-Phase 4, one step at a time: working out who has paid and who is behind
-(oldest debt first); the API and page for payments; fines; share counts.
+Phase 4, one step at a time: the page for recording payments and seeing who is
+behind (the routes are done, in `contributions/payments_router.py`); fines; share
+counts.
 
 Any future change to a contribution (new amount, or stopping it) must first call
 `record_group_dues`, so that what was already owed is kept.
@@ -82,6 +83,9 @@ Any future change to a contribution (new amount, or stopping it) must first call
   people who leave or come back. Nothing shows it in the app yet. All 202 tests pass.
 - 2026-12-28: Added the payments table and the rules for recording and cancelling
   payments (`contributions/payments.py`). All 216 tests pass.
+- 2026-12-31: Added working out who has paid, who is behind and who has paid ahead
+  (`contributions/accounts.py`). All 231 tests pass.
+- 2026-12-31: Added the API routes for payments and accounts. All 246 tests pass.
 
 ## To do later
 
@@ -164,6 +168,10 @@ To view the database, use the Linux copy of DB Browser. The Windows copy says
 - 2026-12-28: The treasurer picks which contribution a payment is for, and it clears
   the oldest debt first. Anything extra counts towards the next due date.
 - 2026-12-28: A wrong payment is cancelled with a reason, never edited or deleted.
+- 2026-12-31: Officers see everyone's payments and debts. Ordinary members see only
+  their own. Group totals for members can come with the dashboards in Phase 10.
+- 2026-12-31: Only the treasurer records payments. The treasurer or the group admin
+  can cancel one, with a reason.
 - Money is stored as integer cents, never floats.
 - 2026-12-26: Typed amounts with more than 2 decimals or misplaced commas are
   rejected, never rounded. Currency is KES.

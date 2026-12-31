@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from app.modules.auth.router import router as auth_router
+from app.modules.contributions.payments_router import router as payments_router
 from app.modules.contributions.router import router as contributions_router
 from app.modules.groups.next_of_kin import router as next_of_kin_router
 from app.modules.groups.router import router as groups_router
@@ -12,6 +13,7 @@ app.include_router(auth_router)
 app.include_router(groups_router)
 app.include_router(next_of_kin_router)
 app.include_router(contributions_router)
+app.include_router(payments_router)
 
 
 @app.get("/api/health", tags=["system"])
